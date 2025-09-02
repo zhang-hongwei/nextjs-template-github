@@ -195,7 +195,7 @@ const useMagneticCorners = ({
 }) => {
   const elementId = useId();
   const mouseRef = useRef({ x: 0, y: 0 });
-  const animationRef = useRef<number>();
+  const animationRef = useRef<number | undefined>(undefined);
   const magneticManager = getMagneticManager();
 
   const [isGloballyActive, setIsGloballyActive] = useState(false);
@@ -514,34 +514,34 @@ export const Magnetic: React.FC<MagneticProps> = ({
   const clonedChild = React.cloneElement(children, {
     ref: mergedRef,
     className:
-      [children.props.className, className].filter(Boolean).join(" ") ||
+      [(children.props as any)?.className, className].filter(Boolean).join(" ") ||
       undefined,
     style: {
-      ...children.props.style,
+      ...(children.props as any)?.style,
       ...style,
       // 添加隐藏默认光标的样式
       cursor:
         isHovered && !disabled
           ? "none"
-          : children.props.style?.cursor || "default",
+          : (children.props as any)?.style?.cursor || "default",
     },
     onMouseEnter: (e: React.MouseEvent) => {
       handleMouseEnter();
       // 调用原有的 onMouseEnter
-      if (children.props.onMouseEnter) {
-        children.props.onMouseEnter(e);
+      if ((children.props as any)?.onMouseEnter) {
+        (children.props as any).onMouseEnter(e);
       }
     },
     onMouseLeave: (e: React.MouseEvent) => {
       handleMouseLeave();
       // 调用原有的 onMouseLeave
-      if (children.props.onMouseLeave) {
-        children.props.onMouseLeave(e);
+      if ((children.props as any)?.onMouseLeave) {
+        (children.props as any).onMouseLeave(e);
       }
     },
     // 完全保留原有的 onMouseMove，不做任何修改
-    ...(children.props.onMouseMove && {
-      onMouseMove: children.props.onMouseMove,
+    ...((children.props as any)?.onMouseMove && {
+      onMouseMove: (children.props as any).onMouseMove,
     }),
   });
 

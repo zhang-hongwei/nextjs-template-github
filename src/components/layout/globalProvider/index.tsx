@@ -32,10 +32,6 @@ const GlobalLayout = ({ children }: PropsWithChildren) => {
         <GlobalStoreProvider>
           <ThemeRegistry>
             <QueryClientContext>
-              {/* <WebSocketProvider
-                enabled={false}
-                url={process.env.NEXT_PUBLIC_WEBSOCKET_URL}
-              > */}
               <ErrorBoundary
                 fallback={<ErrorFallback></ErrorFallback>}
                 onError={(error, errorInfo) => {
@@ -46,10 +42,8 @@ const GlobalLayout = ({ children }: PropsWithChildren) => {
                   );
                 }}
               >
-                {/* <ResizeWindow>{children}</ResizeWindow> */}
                 {children}
               </ErrorBoundary>
-              {/* </WebSocketProvider> */}
             </QueryClientContext>
             <NProgressDone />
           </ThemeRegistry>

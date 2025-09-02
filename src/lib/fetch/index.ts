@@ -25,12 +25,6 @@ type UseFetchProps = {
 };
 
 export const goLogin = () => {
-  if (window.flutter_inappwebview) {
-    window?.flutter_inappwebview?.callHandler("logout");
-  } else {
-    console.log("网页中===>");
-  }
-
   Cookie.deleteCookie("loginFree");
   Cookie.deleteCookie("password");
   Cookie.deleteCookie("username");
@@ -137,7 +131,6 @@ export const _fetch = async ({
 
     if (!success) {
       Toast.error(message || msg);
-      // return { code: 1, success: false, message: "登录已过期，请重新登录" };
     }
 
     if ([401, 402, 403, 405, 406].includes(code)) {
