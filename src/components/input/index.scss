@@ -1,0 +1,33 @@
+.dark-input {
+
+    background-color: rgba(19, 21, 28, 1) !important;
+    color: rgba(255, 255, 255, 0.8) !important;
+    border: 1px solid #393a49;
+  
+    input {
+      &::placeholder {
+        color: rgba(255, 255, 255, 0.4) !important;
+      }
+  
+      &.MuiInputBase-input.MuiOutlinedInput-input.Mui-disabled {
+        -webkit-text-fill-color: rgba(255, 255, 255, 0.5) !important;
+      }
+    }
+
+    &.no-border{
+        border: 0px solid red !important;
+        background: #1D2025 !important;
+        .MuiOutlinedInput-notchedOutline{
+            border-width: 0px !important;
+        }
+        border-radius: 4px !important;
+        overflow: hidden !important;
+
+        input{
+            padding-left: 1rem !important;
+        }
+    }
+
+ 
+}
+

@@ -1,0 +1,10 @@
+export const SEARCH_CONSTANTS = {
+  DEBOUNCE_DELAY: 600,
+  DEFAULT_COLLAPSED_COUNT: 4, // 默认展示4个字段
+  DEFAULT_STORAGE_KEY: "searchPanel",
+  MAX_ERROR_DISPLAY: 5,
+  DEFAULT_GRID: { xs: 12, sm: 6, md: 3 },
+  DEFAULT_FIELDS_PER_ROW: 4, // 默认每行显示4个字段
+  EXPAND_ICON_SIZE: 32,
+  TRANSITION_DURATION: "0.3s",
+} as const;

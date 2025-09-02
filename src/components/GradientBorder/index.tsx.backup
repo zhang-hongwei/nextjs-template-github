@@ -1,0 +1,168 @@
+import React from "react";
+import { Box } from "@mui/material";
+import {
+  GradientBorderProps,
+  GradientDirection,
+  GradientCoords,
+  GRADIENT_THEMES,
+} from "./types";
+
+const GradientBorder: React.FC<
+  GradientBorderProps & { theme?: keyof typeof GRADIENT_THEMES }
+> = ({
+  children,
+  width = "100%",
+  height = "auto",
+  borderWidth = 2,
+  borderRadius = 8,
+  colors = ["#ff0000", "#0000ff"],
+  direction = "horizontal",
+  background = "transparent",
+  className,
+  sx,
+  animated = false,
+  animationDuration = "3s",
+  theme,
+}) => {
+  // 如果指定了主题，使用主题配置
+  const themeConfig = theme ? GRADIENT_THEMES[theme] : null;
+  const finalColors = themeConfig?.colors || colors;
+  const finalDirection = themeConfig?.direction || direction;
+  const finalBorderWidth = themeConfig?.borderWidth || borderWidth;
+  const finalBorderRadius = themeConfig?.borderRadius || borderRadius;
+  const finalAnimated =
+    themeConfig?.animated !== undefined ? themeConfig.animated : animated;
+
+  const gradientId = React.useMemo(
+    () => `gradient-${Math.random().toString(36).substr(2, 9)}`,
+    []
+  );
+
+  // 根据方向设置渐变坐标
+  const getGradientCoords = React.useCallback(
+    (dir: GradientDirection): GradientCoords => {
+      switch (dir) {
+        case "vertical":
+          return { x1: "0", y1: "0", x2: "0", y2: "1" };
+        case "diagonal":
+          return { x1: "0", y1: "0", x2: "1", y2: "1" };
+        default: // horizontal
+          return { x1: "0", y1: "0", x2: "1", y2: "0" };
+      }
+    },
+    []
+  );
+
+  const gradientCoords = React.useMemo(
+    () => getGradientCoords(finalDirection),
+    [getGradientCoords, finalDirection]
+  );
+
+  // 处理尺寸
+  const containerWidth = React.useMemo(
+    () => (typeof width === "number" ? `${width}px` : width),
+    [width]
+  );
+  const containerHeight = React.useMemo(
+    () => (typeof height === "number" ? `${height}px` : height),
+    [height]
+  );
+
+  return (
+    <Box
+      className={className}
+      sx={{
+        position: "relative",
+        width: "100%",
+        height: "100%",
+        // padding: "1px",
+      }}
+    >
+      <svg
+        width="100%"
+        height="100%"
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          pointerEvents: "none",
+          zIndex: 0,
+        }}
+        viewBox={`0 0 100px 100px`}
+        preserveAspectRatio="none"
+      >
+        <defs>
+          <linearGradient id={gradientId} {...gradientCoords}>
+            {finalColors.map((color, index) => (
+              <stop
+                key={index}
+                offset={`${(index / (finalColors.length - 1)) * 100}%`}
+                stopColor={color}
+              >
+                {finalAnimated && (
+                  <animate
+                    attributeName="stop-color"
+                    values={`${color};${finalColors[(index + 1) % finalColors.length]};${color}`}
+                    dur={animationDuration}
+                    repeatCount="indefinite"
+                  />
+                )}
+              </stop>
+            ))}
+          </linearGradient>
+        </defs>
+
+        <rect
+          x={finalBorderWidth / 2}
+          y={finalBorderWidth / 2}
+          width={100 - finalBorderWidth}
+          height={100 - finalBorderWidth}
+          rx={finalBorderRadius}
+          ry={finalBorderRadius}
+          fill={background}
+          stroke={`url(#${gradientId})`}
+          strokeWidth={finalBorderWidth}
+          vectorEffect="non-scaling-stroke"
+        />
+
+        {finalAnimated && (
+          <rect
+            x={finalBorderWidth / 2}
+            y={finalBorderWidth / 2}
+            width={100 - finalBorderWidth}
+            height={100 - finalBorderWidth}
+            rx={finalBorderRadius}
+            ry={finalBorderRadius}
+            fill="none"
+            stroke={`url(#${gradientId})`}
+            strokeWidth={finalBorderWidth}
+            vectorEffect="non-scaling-stroke"
+            opacity="0.5"
+          >
+            <animateTransform
+              attributeName="transform"
+              attributeType="XML"
+              type="rotate"
+              from="0 50 50"
+              to="360 50 50"
+              dur={animationDuration}
+              repeatCount="indefinite"
+            />
+          </rect>
+        )}
+      </svg>
+
+      <Box sx={{ width: "100%", height: "100%" }}>{children}</Box>
+    </Box>
+  );
+};
+
+// 导出主题预设
+export { GRADIENT_THEMES } from "./types";
+export type {
+  GradientBorderProps,
+  GradientDirection,
+  GradientTheme,
+} from "./types";
+
+export default GradientBorder;

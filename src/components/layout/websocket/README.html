@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <title>WebSocket &#x5e93;&#x4f7f;&#x7528;&#x8bf4;&#x660e;</title>
+            <style>
+/* From extension vscode.github */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+.vscode-dark img[src$=\#gh-light-mode-only],
+.vscode-light img[src$=\#gh-dark-mode-only],
+.vscode-high-contrast:not(.vscode-high-contrast-light) img[src$=\#gh-light-mode-only],
+.vscode-high-contrast-light img[src$=\#gh-dark-mode-only] {
+	display: none;
+}
+
+</style>
+            <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex/dist/katex.min.css">
+<link href="https://cdn.jsdelivr.net/npm/katex-copytex@latest/dist/katex-copytex.min.css" rel="stylesheet" type="text/css">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Microsoft/vscode/extensions/markdown-language-features/media/markdown.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Microsoft/vscode/extensions/markdown-language-features/media/highlight.css">
+<style>
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe WPC', 'Segoe UI', system-ui, 'Ubuntu', 'Droid Sans', sans-serif;
+                font-size: 14px;
+                line-height: 1.6;
+            }
+        </style>
+        <style>
+.task-list-item {
+    list-style-type: none;
+}
+
+.task-list-item-checkbox {
+    margin-left: -20px;
+    vertical-align: middle;
+    pointer-events: none;
+}
+</style>
+<style>
+:root {
+  --color-note: #0969da;
+  --color-tip: #1a7f37;
+  --color-warning: #9a6700;
+  --color-severe: #bc4c00;
+  --color-caution: #d1242f;
+  --color-important: #8250df;
+}
+
+</style>
+<style>
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-note: #2f81f7;
+    --color-tip: #3fb950;
+    --color-warning: #d29922;
+    --color-severe: #db6d28;
+    --color-caution: #f85149;
+    --color-important: #a371f7;
+  }
+}
+
+</style>
+<style>
+.markdown-alert {
+  padding: 0.5rem 1rem;
+  margin-bottom: 16px;
+  color: inherit;
+  border-left: .25em solid #888;
+}
+
+.markdown-alert>:first-child {
+  margin-top: 0
+}
+
+.markdown-alert>:last-child {
+  margin-bottom: 0
+}
+
+.markdown-alert .markdown-alert-title {
+  display: flex;
+  font-weight: 500;
+  align-items: center;
+  line-height: 1
+}
+
+.markdown-alert .markdown-alert-title .octicon {
+  margin-right: 0.5rem;
+  display: inline-block;
+  overflow: visible !important;
+  vertical-align: text-bottom;
+  fill: currentColor;
+}
+
+.markdown-alert.markdown-alert-note {
+  border-left-color: var(--color-note);
+}
+
+.markdown-alert.markdown-alert-note .markdown-alert-title {
+  color: var(--color-note);
+}
+
+.markdown-alert.markdown-alert-important {
+  border-left-color: var(--color-important);
+}
+
+.markdown-alert.markdown-alert-important .markdown-alert-title {
+  color: var(--color-important);
+}
+
+.markdown-alert.markdown-alert-warning {
+  border-left-color: var(--color-warning);
+}
+
+.markdown-alert.markdown-alert-warning .markdown-alert-title {
+  color: var(--color-warning);
+}
+
+.markdown-alert.markdown-alert-tip {
+  border-left-color: var(--color-tip);
+}
+
+.markdown-alert.markdown-alert-tip .markdown-alert-title {
+  color: var(--color-tip);
+}
+
+.markdown-alert.markdown-alert-caution {
+  border-left-color: var(--color-caution);
+}
+
+.markdown-alert.markdown-alert-caution .markdown-alert-title {
+  color: var(--color-caution);
+}
+
+</style>
+        
+        </head>
+        <body class="vscode-body vscode-light">
+            <h1 id="websocket-库使用说明">WebSocket 库使用说明</h1>
+<h2 id="-概述">📖 概述</h2>
+<p>这是一个专为 React + TypeScript 项目设计的企业级 WebSocket 封装库，提供了完整的 Hook 生态系统、Context Provider 支持和错误处理机制。</p>
+<h2 id="-快速开始">🚀 快速开始</h2>
+<h3 id="基础使用">基础使用</h3>
+<pre><code class="language-typescript"><span class="hljs-keyword">import</span> { useWebSocket } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;@/components/layout/websocket&#x27;</span>;
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">MyComponent</span>(<span class="hljs-params"></span>) {
+    <span class="hljs-keyword">const</span> { isConnected, send, onMessage } = <span class="hljs-title function_">useWebSocket</span>({
+        <span class="hljs-attr">config</span>: { 
+            <span class="hljs-attr">url</span>: <span class="hljs-string">&#x27;wss://api.example.com/ws&#x27;</span>,
+            <span class="hljs-attr">reconnect</span>: <span class="hljs-literal">true</span>,
+            <span class="hljs-attr">maxReconnectAttempts</span>: <span class="hljs-number">5</span>
+        }
+    });
+
+    <span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+        <span class="hljs-keyword">const</span> unsubscribe = <span class="hljs-title function_">onMessage</span>(<span class="hljs-function">(<span class="hljs-params">data</span>) =&gt;</span> {
+            <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&#x27;收到消息:&#x27;</span>, data);
+        });
+        <span class="hljs-keyword">return</span> unsubscribe;
+    }, [onMessage]);
+
+    <span class="hljs-keyword">const</span> <span class="hljs-title function_">handleSendMessage</span> = (<span class="hljs-params"></span>) =&gt; {
+        <span class="hljs-title function_">send</span>({ <span class="hljs-attr">type</span>: <span class="hljs-string">&#x27;chat&#x27;</span>, <span class="hljs-attr">message</span>: <span class="hljs-string">&#x27;Hello World!&#x27;</span> });
+    };
+
+    <span class="hljs-keyword">return</span> (
+        <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">div</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>连接状态: {isConnected ? &#x27;已连接&#x27; : &#x27;未连接&#x27;}<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">onClick</span>=<span class="hljs-string">{handleSendMessage}</span> <span class="hljs-attr">disabled</span>=<span class="hljs-string">{!isConnected}</span>&gt;</span>
+                发送消息
+            <span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span></span>
+    );
+}
+</code></pre>
+<h3 id="provider-全局使用">Provider 全局使用</h3>
+<pre><code class="language-typescript"><span class="hljs-comment">// App.tsx</span>
+<span class="hljs-keyword">import</span> { <span class="hljs-title class_">WebSocketProvider</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;@/components/layout/websocket&#x27;</span>;
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">App</span>(<span class="hljs-params"></span>) {
+    <span class="hljs-keyword">return</span> (
+        <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">WebSocketProvider</span> 
+            <span class="hljs-attr">config</span>=<span class="hljs-string">{{</span> 
+                <span class="hljs-attr">url:</span> <span class="hljs-attr">process.env.NEXT_PUBLIC_WEBSOCKET_URL</span>,
+                <span class="hljs-attr">reconnect:</span> <span class="hljs-attr">true</span>,
+                <span class="hljs-attr">heartbeatInterval:</span> <span class="hljs-attr">30000</span>
+            }}
+            <span class="hljs-attr">enabled</span>=<span class="hljs-string">{true}</span>
+            <span class="hljs-attr">autoConnect</span>=<span class="hljs-string">{true}</span>
+        &gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">MyApp</span> /&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">WebSocketProvider</span>&gt;</span></span>
+    );
+}
+
+<span class="hljs-comment">// 在任何子组件中使用</span>
+<span class="hljs-keyword">import</span> { useWebSocketContext } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;@/components/layout/websocket&#x27;</span>;
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">ChatComponent</span>(<span class="hljs-params"></span>) {
+    <span class="hljs-keyword">const</span> { isConnected, send, onMessage } = <span class="hljs-title function_">useWebSocketContext</span>();
+
+    <span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-title function_">onMessage</span>(<span class="hljs-function">(<span class="hljs-params">data</span>) =&gt;</span> {
+            <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&#x27;全局消息:&#x27;</span>, data);
+        });
+    }, [onMessage]);
+
+    <span class="hljs-keyword">return</span> (
+        <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">div</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>全局连接状态: {isConnected ? &#x27;在线&#x27; : &#x27;离线&#x27;}<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span></span>
+    );
+}
+</code></pre>
+<h2 id="-核心-hook">🎯 核心 Hook</h2>
+<h3 id="1-usewebsocket---基础连接管理">1. useWebSocket - 基础连接管理</h3>
+<pre><code class="language-typescript"><span class="hljs-keyword">const</span> webSocket = <span class="hljs-title function_">useWebSocket</span>({
+    <span class="hljs-attr">config</span>: {
+        <span class="hljs-attr">url</span>: <span class="hljs-string">&#x27;wss://api.example.com/ws&#x27;</span>,
+        <span class="hljs-attr">reconnect</span>: <span class="hljs-literal">true</span>,
+        <span class="hljs-attr">maxReconnectAttempts</span>: <span class="hljs-number">5</span>,
+        <span class="hljs-attr">reconnectInterval</span>: <span class="hljs-number">1000</span>,
+        <span class="hljs-attr">heartbeatInterval</span>: <span class="hljs-number">30000</span>,
+        <span class="hljs-attr">onOpen</span>: <span class="hljs-function">() =&gt;</span> <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&#x27;连接已建立&#x27;</span>),
+        <span class="hljs-attr">onClose</span>: <span class="hljs-function">() =&gt;</span> <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&#x27;连接已关闭&#x27;</span>),
+        <span class="hljs-attr">onError</span>: <span class="hljs-function">(<span class="hljs-params">error</span>) =&gt;</span> <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(<span class="hljs-string">&#x27;连接错误:&#x27;</span>, error)
+    },
+    <span class="hljs-attr">enabled</span>: <span class="hljs-literal">true</span>,
+    <span class="hljs-attr">autoConnect</span>: <span class="hljs-literal">true</span>
+});
+
+<span class="hljs-comment">// 返回值</span>
+<span class="hljs-keyword">const</span> {
+    <span class="hljs-comment">// 状态</span>
+    state,           <span class="hljs-comment">// 完整的连接状态</span>
+    isConnected,     <span class="hljs-comment">// 是否已连接</span>
+    isReconnecting,  <span class="hljs-comment">// 是否正在重连</span>
+    connectionState, <span class="hljs-comment">// 连接状态字符串</span>
+    error,           <span class="hljs-comment">// 错误信息</span>
+    
+    <span class="hljs-comment">// 方法</span>
+    connect,         <span class="hljs-comment">// 手动连接</span>
+    disconnect,      <span class="hljs-comment">// 断开连接</span>
+    reconnect,       <span class="hljs-comment">// 重新连接</span>
+    send,            <span class="hljs-comment">// 发送消息</span>
+    sendRaw,         <span class="hljs-comment">// 发送原始数据</span>
+    
+    <span class="hljs-comment">// 事件监听</span>
+    onMessage,       <span class="hljs-comment">// 消息监听</span>
+    onStateChange,   <span class="hljs-comment">// 状态变化监听</span>
+    
+    <span class="hljs-comment">// 工具</span>
+    getMetrics       <span class="hljs-comment">// 获取性能指标</span>
+} = webSocket;
+</code></pre>
+<h3 id="2-usewebsocketmessage---消息处理">2. useWebSocketMessage - 消息处理</h3>
+<pre><code class="language-typescript"><span class="hljs-keyword">const</span> messageHook = <span class="hljs-title function_">useWebSocketMessage</span>({
+    <span class="hljs-attr">client</span>: webSocketClient,
+    <span class="hljs-attr">filter</span>: <span class="hljs-function">(<span class="hljs-params">data</span>) =&gt;</span> data.<span class="hljs-property">type</span> === <span class="hljs-string">&#x27;chat&#x27;</span>, <span class="hljs-comment">// 消息过滤</span>
+    <span class="hljs-attr">maxMessages</span>: <span class="hljs-number">100</span>,                       <span class="hljs-comment">// 最大消息数</span>
+    <span class="hljs-attr">enableHistory</span>: <span class="hljs-literal">true</span>                     <span class="hljs-comment">// 启用历史记录</span>
+});
+
+<span class="hljs-keyword">const</span> {
+    messages,        <span class="hljs-comment">// 消息列表</span>
+    lastMessage,     <span class="hljs-comment">// 最新消息</span>
+    messageHistory,  <span class="hljs-comment">// 消息历史</span>
+    clearMessages,   <span class="hljs-comment">// 清空消息</span>
+    addMessage,      <span class="hljs-comment">// 添加消息</span>
+    removeMessage,   <span class="hljs-comment">// 删除消息</span>
+    messageStats     <span class="hljs-comment">// 消息统计</span>
+} = messageHook;
+</code></pre>
+<h3 id="3-usewebsocketstate---状态管理">3. useWebSocketState - 状态管理</h3>
+<pre><code class="language-typescript"><span class="hljs-comment">// 连接状态监听</span>
+<span class="hljs-keyword">const</span> connectionState = <span class="hljs-title function_">useWebSocketConnectionState</span>(client);
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(connectionState.<span class="hljs-property">state</span>); <span class="hljs-comment">// { isConnected, isReconnecting, ... }</span>
+
+<span class="hljs-comment">// 消息状态监听</span>
+<span class="hljs-keyword">const</span> messageState = <span class="hljs-title function_">useWebSocketMessageState</span>(client);
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(messageState.<span class="hljs-property">state</span>); <span class="hljs-comment">// { messagesSent, messagesReceived, ... }</span>
+
+<span class="hljs-comment">// 错误状态监听</span>
+<span class="hljs-keyword">const</span> errorState = <span class="hljs-title function_">useWebSocketErrorState</span>(client);
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(errorState); <span class="hljs-comment">// { lastError, hasError, clearError }</span>
+</code></pre>
+<h3 id="4-组合使用多个-hook">4. 组合使用多个 Hook</h3>
+<pre><code class="language-typescript"><span class="hljs-comment">// 推荐：按需组合不同的 Hook</span>
+<span class="hljs-keyword">const</span> webSocket = <span class="hljs-title function_">useWebSocket</span>({
+    <span class="hljs-attr">config</span>: { <span class="hljs-attr">url</span>: <span class="hljs-string">&#x27;wss://api.example.com/ws&#x27;</span> },
+    <span class="hljs-attr">enabled</span>: <span class="hljs-literal">true</span>,
+    <span class="hljs-attr">autoConnect</span>: <span class="hljs-literal">true</span>
+});
+
+<span class="hljs-keyword">const</span> { messages, lastMessage, clearMessages } = <span class="hljs-title function_">useWebSocketMessage</span>({
+    <span class="hljs-attr">client</span>: webSocket.<span class="hljs-title function_">getClient</span>(),
+    <span class="hljs-attr">filter</span>: <span class="hljs-function">(<span class="hljs-params">data</span>) =&gt;</span> data.<span class="hljs-property">type</span> === <span class="hljs-string">&#x27;notification&#x27;</span>,
+    <span class="hljs-attr">maxMessages</span>: <span class="hljs-number">50</span>,
+    <span class="hljs-attr">enableHistory</span>: <span class="hljs-literal">true</span>
+});
+
+<span class="hljs-keyword">const</span> connectionState = <span class="hljs-title function_">useWebSocketConnectionState</span>(webSocket.<span class="hljs-title function_">getClient</span>());
+<span class="hljs-keyword">const</span> messageState = <span class="hljs-title function_">useWebSocketMessageState</span>(webSocket.<span class="hljs-title function_">getClient</span>());
+
+<span class="hljs-comment">// 现在你有了所有功能，但更加灵活</span>
+<span class="hljs-keyword">const</span> {
+    isConnected,
+    send,
+    disconnect,
+    onMessage
+} = webSocket;
+</code></pre>
+<h2 id="-配置选项">🔧 配置选项</h2>
+<h3 id="websocketconfig">WebSocketConfig</h3>
+<pre><code class="language-typescript"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">WebSocketConfig</span> {
+    <span class="hljs-attr">url</span>: <span class="hljs-built_in">string</span>;                    <span class="hljs-comment">// WebSocket 服务器地址</span>
+    protocols?: <span class="hljs-built_in">string</span>[];           <span class="hljs-comment">// 子协议</span>
+    reconnect?: <span class="hljs-built_in">boolean</span>;            <span class="hljs-comment">// 是否自动重连</span>
+    maxReconnectAttempts?: <span class="hljs-built_in">number</span>;  <span class="hljs-comment">// 最大重连次数</span>
+    reconnectInterval?: <span class="hljs-built_in">number</span>;     <span class="hljs-comment">// 重连间隔(ms)</span>
+    heartbeatInterval?: <span class="hljs-built_in">number</span>;     <span class="hljs-comment">// 心跳间隔(ms)</span>
+    connectionTimeout?: <span class="hljs-built_in">number</span>;     <span class="hljs-comment">// 连接超时(ms)</span>
+    enableLogging?: <span class="hljs-built_in">boolean</span>;        <span class="hljs-comment">// 启用日志</span>
+    logLevel?: <span class="hljs-title class_">LogLevel</span>;           <span class="hljs-comment">// 日志级别</span>
+    
+    <span class="hljs-comment">// 事件回调</span>
+    onOpen?: <span class="hljs-function">(<span class="hljs-params">event: Event</span>) =&gt;</span> <span class="hljs-built_in">void</span>;
+    onClose?: <span class="hljs-function">(<span class="hljs-params">event: CloseEvent</span>) =&gt;</span> <span class="hljs-built_in">void</span>;
+    onMessage?: <span class="hljs-function">(<span class="hljs-params">data: <span class="hljs-built_in">any</span></span>) =&gt;</span> <span class="hljs-built_in">void</span>;
+    onError?: <span class="hljs-function">(<span class="hljs-params">error: <span class="hljs-built_in">Error</span></span>) =&gt;</span> <span class="hljs-built_in">void</span>;
+    onStateChange?: <span class="hljs-function">(<span class="hljs-params">state: WebSocketState</span>) =&gt;</span> <span class="hljs-built_in">void</span>;
+}
+</code></pre>
+<h3 id="重连策略">重连策略</h3>
+<pre><code class="language-typescript"><span class="hljs-comment">// 指数退避策略（默认）</span>
+<span class="hljs-keyword">const</span> config = {
+    <span class="hljs-attr">url</span>: <span class="hljs-string">&#x27;wss://api.example.com/ws&#x27;</span>,
+    <span class="hljs-attr">reconnect</span>: <span class="hljs-literal">true</span>,
+    <span class="hljs-attr">reconnectStrategy</span>: <span class="hljs-string">&#x27;exponential&#x27;</span>, <span class="hljs-comment">// 1s, 2s, 4s, 8s, 16s...</span>
+    <span class="hljs-attr">maxReconnectAttempts</span>: <span class="hljs-number">5</span>
+};
+
+<span class="hljs-comment">// 线性退避策略</span>
+<span class="hljs-keyword">const</span> config = {
+    <span class="hljs-attr">url</span>: <span class="hljs-string">&#x27;wss://api.example.com/ws&#x27;</span>,
+    <span class="hljs-attr">reconnect</span>: <span class="hljs-literal">true</span>,
+    <span class="hljs-attr">reconnectStrategy</span>: <span class="hljs-string">&#x27;linear&#x27;</span>,      <span class="hljs-comment">// 1s, 2s, 3s, 4s, 5s...</span>
+    <span class="hljs-attr">maxReconnectAttempts</span>: <span class="hljs-number">5</span>
+};
+
+<span class="hljs-comment">// 固定间隔策略</span>
+<span class="hljs-keyword">const</span> config = {
+    <span class="hljs-attr">url</span>: <span class="hljs-string">&#x27;wss://api.example.com/ws&#x27;</span>,
+    <span class="hljs-attr">reconnect</span>: <span class="hljs-literal">true</span>,
+    <span class="hljs-attr">reconnectStrategy</span>: <span class="hljs-string">&#x27;fixed&#x27;</span>,       <span class="hljs-comment">// 固定 3s 间隔</span>
+    <span class="hljs-attr">reconnectInterval</span>: <span class="hljs-number">3000</span>,
+    <span class="hljs-attr">maxReconnectAttempts</span>: <span class="hljs-number">5</span>
+};
+</code></pre>
+<h2 id="️-错误处理">🛡️ 错误处理</h2>
+<h3 id="错误边界">错误边界</h3>
+<pre><code class="language-typescript"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">WebSocketErrorBoundary</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;@/components/layout/websocket&#x27;</span>;
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">App</span>(<span class="hljs-params"></span>) {
+    <span class="hljs-keyword">return</span> (
+        <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">WebSocketErrorBoundary</span>
+            <span class="hljs-attr">fallback</span>=<span class="hljs-string">{(error)</span> =&gt;</span> (
+                <span class="hljs-tag">&lt;<span class="hljs-name">div</span>&gt;</span>WebSocket 连接出现问题: {error.message}<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+            )}
+            onError={(error, errorInfo) =&gt; {
+                console.error(&#x27;WebSocket 错误:&#x27;, error, errorInfo);
+            }}
+        &gt;
+            <span class="hljs-tag">&lt;<span class="hljs-name">WebSocketProvider</span> <span class="hljs-attr">config</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">url:</span> &#x27;<span class="hljs-attr">wss:</span>//<span class="hljs-attr">api.example.com</span>/<span class="hljs-attr">ws</span>&#x27; }}&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">MyApp</span> /&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">WebSocketProvider</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">WebSocketErrorBoundary</span>&gt;</span></span>
+    );
+}
+</code></pre>
+<h3 id="手动错误处理">手动错误处理</h3>
+<pre><code class="language-typescript"><span class="hljs-keyword">const</span> { error, isConnected } = <span class="hljs-title function_">useWebSocket</span>({
+    <span class="hljs-attr">config</span>: {
+        <span class="hljs-attr">url</span>: <span class="hljs-string">&#x27;wss://api.example.com/ws&#x27;</span>,
+        <span class="hljs-attr">onError</span>: <span class="hljs-function">(<span class="hljs-params">error</span>) =&gt;</span> {
+            <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(<span class="hljs-string">&#x27;连接错误:&#x27;</span>, error);
+            <span class="hljs-comment">// 自定义错误处理逻辑</span>
+        }
+    }
+});
+
+<span class="hljs-comment">// 在组件中处理错误</span>
+<span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+    <span class="hljs-keyword">if</span> (error) {
+        <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(<span class="hljs-string">&#x27;WebSocket 错误:&#x27;</span>, error);
+        <span class="hljs-comment">// 显示错误提示</span>
+    }
+}, [error]);
+</code></pre>
+<h2 id="-性能监控">📊 性能监控</h2>
+<pre><code class="language-typescript"><span class="hljs-keyword">const</span> { getMetrics } = <span class="hljs-title function_">useWebSocket</span>({
+    <span class="hljs-attr">config</span>: { <span class="hljs-attr">url</span>: <span class="hljs-string">&#x27;wss://api.example.com/ws&#x27;</span> }
+});
+
+<span class="hljs-comment">// 获取性能指标</span>
+<span class="hljs-keyword">const</span> metrics = <span class="hljs-title function_">getMetrics</span>();
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(metrics);
+<span class="hljs-comment">// {</span>
+<span class="hljs-comment">//   messagesSent: 10,</span>
+<span class="hljs-comment">//   messagesReceived: 15,</span>
+<span class="hljs-comment">//   reconnectAttempts: 2,</span>
+<span class="hljs-comment">//   connectionTime: 1500,</span>
+<span class="hljs-comment">//   lastPingTime: 50</span>
+<span class="hljs-comment">// }</span>
+
+<span class="hljs-comment">// 实时性能监控</span>
+<span class="hljs-keyword">const</span> performanceMetrics = <span class="hljs-title function_">useWebSocketPerformanceState</span>(client);
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(performanceMetrics); <span class="hljs-comment">// 实时更新的性能数据</span>
+</code></pre>
+<h2 id="-高级用法">🎨 高级用法</h2>
+<h3 id="类型安全的消息处理">类型安全的消息处理</h3>
+<pre><code class="language-typescript"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">ChatMessage</span> {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">&#x27;chat&#x27;</span>;
+    <span class="hljs-attr">user</span>: <span class="hljs-built_in">string</span>;
+    <span class="hljs-attr">message</span>: <span class="hljs-built_in">string</span>;
+    <span class="hljs-attr">timestamp</span>: <span class="hljs-built_in">number</span>;
+}
+
+<span class="hljs-keyword">interface</span> <span class="hljs-title class_">NotificationMessage</span> {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">&#x27;notification&#x27;</span>;
+    <span class="hljs-attr">title</span>: <span class="hljs-built_in">string</span>;
+    <span class="hljs-attr">content</span>: <span class="hljs-built_in">string</span>;
+}
+
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">AppMessage</span> = <span class="hljs-title class_">ChatMessage</span> | <span class="hljs-title class_">NotificationMessage</span>;
+
+<span class="hljs-keyword">const</span> { messages } = useTypedWebSocketMessage&lt;<span class="hljs-title class_">AppMessage</span>&gt;(
+    client,
+    (data): data is <span class="hljs-title class_">AppMessage</span> =&gt; {
+        <span class="hljs-keyword">return</span> data &amp;&amp; <span class="hljs-keyword">typeof</span> data.<span class="hljs-property">type</span> === <span class="hljs-string">&#x27;string&#x27;</span> &amp;&amp; 
+               [<span class="hljs-string">&#x27;chat&#x27;</span>, <span class="hljs-string">&#x27;notification&#x27;</span>].<span class="hljs-title function_">includes</span>(data.<span class="hljs-property">type</span>);
+    }
+);
+
+<span class="hljs-comment">// messages 现在是类型安全的 AppMessage[]</span>
+</code></pre>
+<h3 id="消息队列和批处理">消息队列和批处理</h3>
+<pre><code class="language-typescript"><span class="hljs-keyword">const</span> messageQueue = <span class="hljs-title function_">useWebSocketMessageQueue</span>({
+    client,
+    <span class="hljs-attr">batchSize</span>: <span class="hljs-number">10</span>,           <span class="hljs-comment">// 批处理大小</span>
+    <span class="hljs-attr">flushInterval</span>: <span class="hljs-number">1000</span>,     <span class="hljs-comment">// 刷新间隔</span>
+    <span class="hljs-attr">maxQueueSize</span>: <span class="hljs-number">100</span>        <span class="hljs-comment">// 最大队列大小</span>
+});
+
+<span class="hljs-comment">// 添加消息到队列</span>
+messageQueue.<span class="hljs-title function_">enqueue</span>({ <span class="hljs-attr">type</span>: <span class="hljs-string">&#x27;chat&#x27;</span>, <span class="hljs-attr">message</span>: <span class="hljs-string">&#x27;Hello&#x27;</span> });
+messageQueue.<span class="hljs-title function_">enqueue</span>({ <span class="hljs-attr">type</span>: <span class="hljs-string">&#x27;chat&#x27;</span>, <span class="hljs-attr">message</span>: <span class="hljs-string">&#x27;World&#x27;</span> });
+
+<span class="hljs-comment">// 手动刷新队列</span>
+messageQueue.<span class="hljs-title function_">flush</span>();
+</code></pre>
+<h3 id="状态历史和回滚">状态历史和回滚</h3>
+<pre><code class="language-typescript"><span class="hljs-keyword">const</span> stateHistory = <span class="hljs-title function_">useWebSocketStateHistory</span>(client, <span class="hljs-number">20</span>); <span class="hljs-comment">// 保留20个历史状态</span>
+
+<span class="hljs-keyword">const</span> {
+    history,           <span class="hljs-comment">// 状态历史数组</span>
+    historySize,       <span class="hljs-comment">// 历史大小</span>
+    clearHistory,      <span class="hljs-comment">// 清空历史</span>
+    getStateAt,        <span class="hljs-comment">// 获取指定位置的状态</span>
+    getPreviousState   <span class="hljs-comment">// 获取上一个状态</span>
+} = stateHistory;
+
+<span class="hljs-comment">// 获取5秒前的状态</span>
+<span class="hljs-keyword">const</span> previousState = <span class="hljs-title function_">getPreviousState</span>();
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&#x27;上一个状态:&#x27;</span>, previousState);
+</code></pre>
+<h2 id="-便捷函数">🔌 便捷函数</h2>
+<h3 id="快速连接">快速连接</h3>
+<pre><code class="language-typescript"><span class="hljs-keyword">import</span> { quickConnect } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;@/components/layout/websocket&#x27;</span>;
+
+<span class="hljs-comment">// 快速创建连接</span>
+<span class="hljs-keyword">const</span> client = <span class="hljs-title function_">quickConnect</span>(<span class="hljs-string">&#x27;wss://api.example.com/ws&#x27;</span>, <span class="hljs-function">(<span class="hljs-params">data</span>) =&gt;</span> {
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&#x27;收到消息:&#x27;</span>, data);
+});
+
+<span class="hljs-comment">// 客户端会自动连接并启用重连</span>
+</code></pre>
+<h3 id="环境特定客户端">环境特定客户端</h3>
+<pre><code class="language-typescript"><span class="hljs-keyword">import</span> { 
+    createDevWebSocketClient,
+    createProdWebSocketClient,
+    createTestWebSocketClient 
+} <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;@/components/layout/websocket&#x27;</span>;
+
+<span class="hljs-comment">// 开发环境客户端（启用详细日志）</span>
+<span class="hljs-keyword">const</span> devClient = <span class="hljs-title function_">createDevWebSocketClient</span>(<span class="hljs-string">&#x27;wss://dev-api.example.com/ws&#x27;</span>);
+
+<span class="hljs-comment">// 生产环境客户端（优化性能）</span>
+<span class="hljs-keyword">const</span> prodClient = <span class="hljs-title function_">createProdWebSocketClient</span>(<span class="hljs-string">&#x27;wss://api.example.com/ws&#x27;</span>);
+
+<span class="hljs-comment">// 测试环境客户端（禁用重连）</span>
+<span class="hljs-keyword">const</span> testClient = <span class="hljs-title function_">createTestWebSocketClient</span>(<span class="hljs-string">&#x27;wss://test-api.example.com/ws&#x27;</span>);
+</code></pre>
+<h2 id="-最佳实践">📝 最佳实践</h2>
+<h3 id="1-连接管理">1. 连接管理</h3>
+<pre><code class="language-typescript"><span class="hljs-comment">// ✅ 推荐：使用 Provider 进行全局管理</span>
+&lt;<span class="hljs-title class_">WebSocketProvider</span> config={{ <span class="hljs-attr">url</span>: <span class="hljs-string">&#x27;wss://api.example.com/ws&#x27;</span> }}&gt;
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">App</span> /&gt;</span></span>
+&lt;/<span class="hljs-title class_">WebSocketProvider</span>&gt;
+
+<span class="hljs-comment">// ✅ 推荐：在组件卸载时清理监听器</span>
+<span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+    <span class="hljs-keyword">const</span> unsubscribe = <span class="hljs-title function_">onMessage</span>(handleMessage);
+    <span class="hljs-keyword">return</span> unsubscribe; <span class="hljs-comment">// 自动清理</span>
+}, [onMessage]);
+
+<span class="hljs-comment">// ❌ 避免：在每次渲染时创建新的连接</span>
+</code></pre>
+<h3 id="2-错误处理">2. 错误处理</h3>
+<pre><code class="language-typescript"><span class="hljs-comment">// ✅ 推荐：使用错误边界</span>
+&lt;<span class="hljs-title class_">WebSocketErrorBoundary</span>&gt;
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">WebSocketProvider</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">App</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">WebSocketProvider</span>&gt;</span></span>
+&lt;/<span class="hljs-title class_">WebSocketErrorBoundary</span>&gt;
+
+<span class="hljs-comment">// ✅ 推荐：监听错误状态</span>
+<span class="hljs-keyword">const</span> { error } = <span class="hljs-title function_">useWebSocket</span>(config);
+<span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+    <span class="hljs-keyword">if</span> (error) {
+        <span class="hljs-comment">// 处理错误</span>
+    }
+}, [error]);
+</code></pre>
+<h3 id="3-性能优化">3. 性能优化</h3>
+<pre><code class="language-typescript"><span class="hljs-comment">// ✅ 推荐：使用消息过滤</span>
+<span class="hljs-keyword">const</span> { messages } = <span class="hljs-title function_">useWebSocketMessage</span>({
+    client,
+    <span class="hljs-attr">filter</span>: <span class="hljs-function">(<span class="hljs-params">data</span>) =&gt;</span> data.<span class="hljs-property">type</span> === <span class="hljs-string">&#x27;important&#x27;</span>, <span class="hljs-comment">// 只处理重要消息</span>
+    <span class="hljs-attr">maxMessages</span>: <span class="hljs-number">50</span> <span class="hljs-comment">// 限制消息数量</span>
+});
+
+<span class="hljs-comment">// ✅ 推荐：使用状态选择器</span>
+<span class="hljs-keyword">const</span> connectionInfo = <span class="hljs-title function_">useWebSocketState</span>({
+    client,
+    <span class="hljs-attr">selector</span>: <span class="hljs-function">(<span class="hljs-params">state</span>) =&gt;</span> ({
+        <span class="hljs-attr">isConnected</span>: state.<span class="hljs-property">isConnected</span>,
+        <span class="hljs-attr">reconnectAttempts</span>: state.<span class="hljs-property">reconnectAttempts</span>
+    })
+});
+</code></pre>
+<h2 id="-故障排除">🐛 故障排除</h2>
+<h3 id="常见问题">常见问题</h3>
+<ol>
+<li>
+<p><strong>连接失败</strong></p>
+<pre><code class="language-typescript"><span class="hljs-comment">// 检查 URL 格式</span>
+<span class="hljs-keyword">const</span> isValid = <span class="hljs-title function_">isValidWebSocketUrl</span>(<span class="hljs-string">&#x27;wss://api.example.com/ws&#x27;</span>);
+
+<span class="hljs-comment">// 检查网络连接</span>
+<span class="hljs-keyword">const</span> { error } = <span class="hljs-title function_">useWebSocket</span>(config);
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&#x27;连接错误:&#x27;</span>, error);
+</code></pre>
+</li>
+<li>
+<p><strong>重连问题</strong></p>
+<pre><code class="language-typescript"><span class="hljs-comment">// 调整重连策略</span>
+<span class="hljs-keyword">const</span> config = {
+    <span class="hljs-attr">url</span>: <span class="hljs-string">&#x27;wss://api.example.com/ws&#x27;</span>,
+    <span class="hljs-attr">reconnect</span>: <span class="hljs-literal">true</span>,
+    <span class="hljs-attr">maxReconnectAttempts</span>: <span class="hljs-number">10</span>,
+    <span class="hljs-attr">reconnectInterval</span>: <span class="hljs-number">2000</span>
+};
+</code></pre>
+</li>
+<li>
+<p><strong>消息丢失</strong></p>
+<pre><code class="language-typescript"><span class="hljs-comment">// 启用消息队列</span>
+<span class="hljs-keyword">const</span> messageQueue = <span class="hljs-title function_">useWebSocketMessageQueue</span>({
+    client,
+    <span class="hljs-attr">maxQueueSize</span>: <span class="hljs-number">200</span>,
+    <span class="hljs-attr">persistQueue</span>: <span class="hljs-literal">true</span> <span class="hljs-comment">// 持久化队列</span>
+});
+</code></pre>
+</li>
+</ol>
+<h3 id="调试技巧">调试技巧</h3>
+<pre><code class="language-typescript"><span class="hljs-comment">// 启用详细日志</span>
+<span class="hljs-keyword">const</span> config = {
+    <span class="hljs-attr">url</span>: <span class="hljs-string">&#x27;wss://api.example.com/ws&#x27;</span>,
+    <span class="hljs-attr">enableLogging</span>: <span class="hljs-literal">true</span>,
+    <span class="hljs-attr">logLevel</span>: <span class="hljs-string">&#x27;DEBUG&#x27;</span>
+};
+
+<span class="hljs-comment">// 监控性能指标</span>
+<span class="hljs-keyword">const</span> metrics = <span class="hljs-title function_">useWebSocketPerformanceState</span>(client);
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&#x27;性能指标:&#x27;</span>, metrics);
+
+<span class="hljs-comment">// 查看连接状态历史</span>
+<span class="hljs-keyword">const</span> stateHistory = <span class="hljs-title function_">useWebSocketStateHistory</span>(client);
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&#x27;状态历史:&#x27;</span>, stateHistory.<span class="hljs-property">history</span>);
+</code></pre>
+<h2 id="-api-参考">📚 API 参考</h2>
+<p>完整的 API 文档请参考各个模块的 TypeScript 类型定义，所有接口都有详细的 JSDoc 注释。</p>
+<h2 id="-版本信息">🔄 版本信息</h2>
+<p>当前版本：2.0.0</p>
+<h2 id="-实际应用示例">🌟 实际应用示例</h2>
+<h3 id="聊天应用">聊天应用</h3>
+<pre><code class="language-typescript"><span class="hljs-keyword">import</span> { useWebSocket, useWebSocketMessage } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;@/components/layout/websocket&#x27;</span>;
+
+<span class="hljs-keyword">interface</span> <span class="hljs-title class_">ChatMessage</span> {
+    <span class="hljs-attr">id</span>: <span class="hljs-built_in">string</span>;
+    <span class="hljs-attr">user</span>: <span class="hljs-built_in">string</span>;
+    <span class="hljs-attr">message</span>: <span class="hljs-built_in">string</span>;
+    <span class="hljs-attr">timestamp</span>: <span class="hljs-built_in">number</span>;
+}
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">ChatApp</span>(<span class="hljs-params"></span>) {
+    <span class="hljs-keyword">const</span> [inputMessage, setInputMessage] = <span class="hljs-title function_">useState</span>(<span class="hljs-string">&#x27;&#x27;</span>);
+    <span class="hljs-keyword">const</span> [user] = <span class="hljs-title function_">useState</span>(<span class="hljs-string">&#x27;User_&#x27;</span> + <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">random</span>().<span class="hljs-title function_">toString</span>(<span class="hljs-number">36</span>).<span class="hljs-title function_">substr</span>(<span class="hljs-number">2</span>, <span class="hljs-number">9</span>));
+
+    <span class="hljs-comment">// 基础连接</span>
+    <span class="hljs-keyword">const</span> webSocket = <span class="hljs-title function_">useWebSocket</span>({
+        <span class="hljs-attr">config</span>: {
+            <span class="hljs-attr">url</span>: <span class="hljs-string">&#x27;wss://chat.example.com/ws&#x27;</span>,
+            <span class="hljs-attr">reconnect</span>: <span class="hljs-literal">true</span>,
+            <span class="hljs-attr">heartbeatInterval</span>: <span class="hljs-number">30000</span>
+        }
+    });
+
+    <span class="hljs-comment">// 消息处理</span>
+    <span class="hljs-keyword">const</span> { messages } = useWebSocketMessage&lt;<span class="hljs-title class_">ChatMessage</span>&gt;({
+        <span class="hljs-attr">client</span>: webSocket.<span class="hljs-title function_">getClient</span>(),
+        <span class="hljs-attr">filter</span>: (data): data is <span class="hljs-title class_">ChatMessage</span> =&gt;
+            data &amp;&amp; <span class="hljs-keyword">typeof</span> data.<span class="hljs-property">id</span> === <span class="hljs-string">&#x27;string&#x27;</span> &amp;&amp; <span class="hljs-keyword">typeof</span> data.<span class="hljs-property">message</span> === <span class="hljs-string">&#x27;string&#x27;</span>,
+        <span class="hljs-attr">maxMessages</span>: <span class="hljs-number">100</span>,
+        <span class="hljs-attr">enableHistory</span>: <span class="hljs-literal">true</span>
+    });
+
+    <span class="hljs-keyword">const</span> { isConnected, send } = webSocket;
+
+    <span class="hljs-keyword">const</span> <span class="hljs-title function_">sendMessage</span> = <span class="hljs-keyword">async</span> (<span class="hljs-params"></span>) =&gt; {
+        <span class="hljs-keyword">if</span> (!inputMessage.<span class="hljs-title function_">trim</span>() || !isConnected) <span class="hljs-keyword">return</span>;
+
+        <span class="hljs-keyword">const</span> <span class="hljs-attr">message</span>: <span class="hljs-title class_">ChatMessage</span> = {
+            <span class="hljs-attr">id</span>: <span class="hljs-title class_">Date</span>.<span class="hljs-title function_">now</span>().<span class="hljs-title function_">toString</span>(),
+            user,
+            <span class="hljs-attr">message</span>: inputMessage.<span class="hljs-title function_">trim</span>(),
+            <span class="hljs-attr">timestamp</span>: <span class="hljs-title class_">Date</span>.<span class="hljs-title function_">now</span>()
+        };
+
+        <span class="hljs-keyword">const</span> result = <span class="hljs-keyword">await</span> <span class="hljs-title function_">send</span>(message);
+        <span class="hljs-keyword">if</span> (result.<span class="hljs-property">success</span>) {
+            <span class="hljs-title function_">setInputMessage</span>(<span class="hljs-string">&#x27;&#x27;</span>);
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(<span class="hljs-string">&#x27;发送失败:&#x27;</span>, result.<span class="hljs-property">error</span>);
+        }
+    };
+
+    <span class="hljs-keyword">return</span> (
+        <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">className</span>=<span class="hljs-string">&quot;chat-app&quot;</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">className</span>=<span class="hljs-string">&quot;status-bar&quot;</span>&gt;</span>
+                状态: {isConnected ? &#x27;在线&#x27; : &#x27;离线&#x27;}
+                {connectionState.isReconnecting &amp;&amp; &#x27; (重连中...)&#x27;}
+            <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+
+            <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">className</span>=<span class="hljs-string">&quot;messages&quot;</span>&gt;</span>
+                {messages.map((msg) =&gt; (
+                    <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">key</span>=<span class="hljs-string">{msg.id}</span> <span class="hljs-attr">className</span>=<span class="hljs-string">&quot;message&quot;</span>&gt;</span>
+                        <span class="hljs-tag">&lt;<span class="hljs-name">strong</span>&gt;</span>{msg.user}:<span class="hljs-tag">&lt;/<span class="hljs-name">strong</span>&gt;</span> {msg.message}
+                        <span class="hljs-tag">&lt;<span class="hljs-name">small</span>&gt;</span>{new Date(msg.timestamp).toLocaleTimeString()}<span class="hljs-tag">&lt;/<span class="hljs-name">small</span>&gt;</span>
+                    <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+                ))}
+            <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+
+            <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">className</span>=<span class="hljs-string">&quot;input-area&quot;</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">input</span>
+                    <span class="hljs-attr">value</span>=<span class="hljs-string">{inputMessage}</span>
+                    <span class="hljs-attr">onChange</span>=<span class="hljs-string">{(e)</span> =&gt;</span> setInputMessage(e.target.value)}
+                    onKeyPress={(e) =&gt; e.key === &#x27;Enter&#x27; &amp;&amp; sendMessage()}
+                    placeholder=&quot;输入消息...&quot;
+                    disabled={!isConnected}
+                /&gt;
+                <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">onClick</span>=<span class="hljs-string">{sendMessage}</span> <span class="hljs-attr">disabled</span>=<span class="hljs-string">{!isConnected}</span>&gt;</span>
+                    发送
+                <span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span></span>
+    );
+}
+</code></pre>
+<h3 id="实时数据监控">实时数据监控</h3>
+<pre><code class="language-typescript"><span class="hljs-keyword">import</span> { useWebSocket, useWebSocketMessage } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;@/components/layout/websocket&#x27;</span>;
+
+<span class="hljs-keyword">interface</span> <span class="hljs-title class_">MetricData</span> {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">&#x27;metric&#x27;</span>;
+    <span class="hljs-attr">name</span>: <span class="hljs-built_in">string</span>;
+    <span class="hljs-attr">value</span>: <span class="hljs-built_in">number</span>;
+    <span class="hljs-attr">timestamp</span>: <span class="hljs-built_in">number</span>;
+    <span class="hljs-attr">unit</span>: <span class="hljs-built_in">string</span>;
+}
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">RealTimeMonitor</span>(<span class="hljs-params"></span>) {
+    <span class="hljs-keyword">const</span> { isConnected, connectionState } = <span class="hljs-title function_">useWebSocket</span>({
+        <span class="hljs-attr">config</span>: {
+            <span class="hljs-attr">url</span>: <span class="hljs-string">&#x27;wss://metrics.example.com/ws&#x27;</span>,
+            <span class="hljs-attr">reconnect</span>: <span class="hljs-literal">true</span>,
+            <span class="hljs-attr">maxReconnectAttempts</span>: <span class="hljs-number">10</span>,
+            <span class="hljs-attr">heartbeatInterval</span>: <span class="hljs-number">15000</span>
+        }
+    });
+
+    <span class="hljs-keyword">const</span> { <span class="hljs-attr">messages</span>: metrics, messageStats } = useWebSocketMessage&lt;<span class="hljs-title class_">MetricData</span>&gt;({
+        <span class="hljs-attr">client</span>: <span class="hljs-literal">null</span>, <span class="hljs-comment">// 从 context 获取</span>
+        <span class="hljs-attr">filter</span>: (data): data is <span class="hljs-title class_">MetricData</span> =&gt; data?.<span class="hljs-property">type</span> === <span class="hljs-string">&#x27;metric&#x27;</span>,
+        <span class="hljs-attr">maxMessages</span>: <span class="hljs-number">50</span>
+    });
+
+    <span class="hljs-keyword">const</span> latestMetrics = <span class="hljs-title function_">useMemo</span>(<span class="hljs-function">() =&gt;</span> {
+        <span class="hljs-keyword">const</span> <span class="hljs-attr">latest</span>: <span class="hljs-title class_">Record</span>&lt;<span class="hljs-built_in">string</span>, <span class="hljs-title class_">MetricData</span>&gt; = {};
+        metrics.<span class="hljs-title function_">forEach</span>(<span class="hljs-function"><span class="hljs-params">metric</span> =&gt;</span> {
+            <span class="hljs-keyword">if</span> (!latest[metric.<span class="hljs-property">name</span>] || metric.<span class="hljs-property">timestamp</span> &gt; latest[metric.<span class="hljs-property">name</span>].<span class="hljs-property">timestamp</span>) {
+                latest[metric.<span class="hljs-property">name</span>] = metric;
+            }
+        });
+        <span class="hljs-keyword">return</span> <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">values</span>(latest);
+    }, [metrics]);
+
+    <span class="hljs-keyword">return</span> (
+        <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">className</span>=<span class="hljs-string">&quot;monitor-dashboard&quot;</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">className</span>=<span class="hljs-string">&quot;connection-info&quot;</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">span</span> <span class="hljs-attr">className</span>=<span class="hljs-string">{</span>`<span class="hljs-attr">status</span> ${<span class="hljs-attr">isConnected</span> ? &#x27;<span class="hljs-attr">online</span>&#x27; <span class="hljs-attr">:</span> &#x27;<span class="hljs-attr">offline</span>&#x27;}`}&gt;</span>
+                    {isConnected ? &#x27;在线&#x27; : &#x27;离线&#x27;}
+                <span class="hljs-tag">&lt;/<span class="hljs-name">span</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">span</span>&gt;</span>重连次数: {connectionState.reconnectAttempts}<span class="hljs-tag">&lt;/<span class="hljs-name">span</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">span</span>&gt;</span>消息数: {messageStats.totalReceived}<span class="hljs-tag">&lt;/<span class="hljs-name">span</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+
+            <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">className</span>=<span class="hljs-string">&quot;metrics-grid&quot;</span>&gt;</span>
+                {latestMetrics.map((metric) =&gt; (
+                    <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">key</span>=<span class="hljs-string">{metric.name}</span> <span class="hljs-attr">className</span>=<span class="hljs-string">&quot;metric-card&quot;</span>&gt;</span>
+                        <span class="hljs-tag">&lt;<span class="hljs-name">h3</span>&gt;</span>{metric.name}<span class="hljs-tag">&lt;/<span class="hljs-name">h3</span>&gt;</span>
+                        <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">className</span>=<span class="hljs-string">&quot;value&quot;</span>&gt;</span>
+                            {metric.value} {metric.unit}
+                        <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+                        <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">className</span>=<span class="hljs-string">&quot;timestamp&quot;</span>&gt;</span>
+                            {new Date(metric.timestamp).toLocaleString()}
+                        <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+                    <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+                ))}
+            <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span></span>
+    );
+}
+</code></pre>
+<h3 id="通知系统">通知系统</h3>
+<pre><code class="language-typescript"><span class="hljs-keyword">import</span> { useWebSocketContext } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;@/components/layout/websocket&#x27;</span>;
+
+<span class="hljs-keyword">interface</span> <span class="hljs-title class_">Notification</span> {
+    <span class="hljs-attr">id</span>: <span class="hljs-built_in">string</span>;
+    <span class="hljs-attr">type</span>: <span class="hljs-string">&#x27;info&#x27;</span> | <span class="hljs-string">&#x27;warning&#x27;</span> | <span class="hljs-string">&#x27;error&#x27;</span> | <span class="hljs-string">&#x27;success&#x27;</span>;
+    <span class="hljs-attr">title</span>: <span class="hljs-built_in">string</span>;
+    <span class="hljs-attr">message</span>: <span class="hljs-built_in">string</span>;
+    <span class="hljs-attr">timestamp</span>: <span class="hljs-built_in">number</span>;
+    <span class="hljs-attr">read</span>: <span class="hljs-built_in">boolean</span>;
+}
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">NotificationSystem</span>(<span class="hljs-params"></span>) {
+    <span class="hljs-keyword">const</span> [notifications, setNotifications] = useState&lt;<span class="hljs-title class_">Notification</span>[]&gt;([]);
+    <span class="hljs-keyword">const</span> { addMessageListener } = <span class="hljs-title function_">useWebSocketContext</span>();
+
+    <span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+        <span class="hljs-keyword">const</span> removeListener = <span class="hljs-title function_">addMessageListener</span>(<span class="hljs-function">(<span class="hljs-params">data</span>) =&gt;</span> {
+            <span class="hljs-keyword">if</span> (data.<span class="hljs-property">type</span> === <span class="hljs-string">&#x27;notification&#x27;</span>) {
+                <span class="hljs-keyword">const</span> <span class="hljs-attr">notification</span>: <span class="hljs-title class_">Notification</span> = {
+                    <span class="hljs-attr">id</span>: data.<span class="hljs-property">id</span> || <span class="hljs-title class_">Date</span>.<span class="hljs-title function_">now</span>().<span class="hljs-title function_">toString</span>(),
+                    <span class="hljs-attr">type</span>: data.<span class="hljs-property">level</span> || <span class="hljs-string">&#x27;info&#x27;</span>,
+                    <span class="hljs-attr">title</span>: data.<span class="hljs-property">title</span>,
+                    <span class="hljs-attr">message</span>: data.<span class="hljs-property">message</span>,
+                    <span class="hljs-attr">timestamp</span>: data.<span class="hljs-property">timestamp</span> || <span class="hljs-title class_">Date</span>.<span class="hljs-title function_">now</span>(),
+                    <span class="hljs-attr">read</span>: <span class="hljs-literal">false</span>
+                };
+
+                <span class="hljs-title function_">setNotifications</span>(<span class="hljs-function"><span class="hljs-params">prev</span> =&gt;</span> [notification, ...prev].<span class="hljs-title function_">slice</span>(<span class="hljs-number">0</span>, <span class="hljs-number">20</span>));
+
+                <span class="hljs-comment">// 显示浏览器通知</span>
+                <span class="hljs-keyword">if</span> (<span class="hljs-title class_">Notification</span>.<span class="hljs-property">permission</span> === <span class="hljs-string">&#x27;granted&#x27;</span>) {
+                    <span class="hljs-keyword">new</span> <span class="hljs-title class_">Notification</span>(notification.<span class="hljs-property">title</span>, {
+                        <span class="hljs-attr">body</span>: notification.<span class="hljs-property">message</span>,
+                        <span class="hljs-attr">icon</span>: <span class="hljs-string">&#x27;/notification-icon.png&#x27;</span>
+                    });
+                }
+            }
+        });
+
+        <span class="hljs-keyword">return</span> removeListener;
+    }, [addMessageListener]);
+
+    <span class="hljs-keyword">const</span> <span class="hljs-title function_">markAsRead</span> = (<span class="hljs-params">id: <span class="hljs-built_in">string</span></span>) =&gt; {
+        <span class="hljs-title function_">setNotifications</span>(<span class="hljs-function"><span class="hljs-params">prev</span> =&gt;</span>
+            prev.<span class="hljs-title function_">map</span>(<span class="hljs-function"><span class="hljs-params">n</span> =&gt;</span> n.<span class="hljs-property">id</span> === id ? { ...n, <span class="hljs-attr">read</span>: <span class="hljs-literal">true</span> } : n)
+        );
+    };
+
+    <span class="hljs-keyword">const</span> <span class="hljs-title function_">clearAll</span> = (<span class="hljs-params"></span>) =&gt; {
+        <span class="hljs-title function_">setNotifications</span>([]);
+    };
+
+    <span class="hljs-keyword">const</span> unreadCount = notifications.<span class="hljs-title function_">filter</span>(<span class="hljs-function"><span class="hljs-params">n</span> =&gt;</span> !n.<span class="hljs-property">read</span>).<span class="hljs-property">length</span>;
+
+    <span class="hljs-keyword">return</span> (
+        <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">className</span>=<span class="hljs-string">&quot;notification-system&quot;</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">className</span>=<span class="hljs-string">&quot;notification-header&quot;</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">h3</span>&gt;</span>通知 {unreadCount &gt; 0 &amp;&amp; <span class="hljs-tag">&lt;<span class="hljs-name">span</span> <span class="hljs-attr">className</span>=<span class="hljs-string">&quot;badge&quot;</span>&gt;</span>{unreadCount}<span class="hljs-tag">&lt;/<span class="hljs-name">span</span>&gt;</span>}<span class="hljs-tag">&lt;/<span class="hljs-name">h3</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">onClick</span>=<span class="hljs-string">{clearAll}</span>&gt;</span>清空<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+
+            <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">className</span>=<span class="hljs-string">&quot;notification-list&quot;</span>&gt;</span>
+                {notifications.map((notification) =&gt; (
+                    <span class="hljs-tag">&lt;<span class="hljs-name">div</span>
+                        <span class="hljs-attr">key</span>=<span class="hljs-string">{notification.id}</span>
+                        <span class="hljs-attr">className</span>=<span class="hljs-string">{</span>`<span class="hljs-attr">notification</span> ${<span class="hljs-attr">notification.type</span>} ${<span class="hljs-attr">notification.read</span> ? &#x27;<span class="hljs-attr">read</span>&#x27; <span class="hljs-attr">:</span> &#x27;<span class="hljs-attr">unread</span>&#x27;}`}
+                        <span class="hljs-attr">onClick</span>=<span class="hljs-string">{()</span> =&gt;</span> markAsRead(notification.id)}
+                    &gt;
+                        <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">className</span>=<span class="hljs-string">&quot;notification-title&quot;</span>&gt;</span>{notification.title}<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+                        <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">className</span>=<span class="hljs-string">&quot;notification-message&quot;</span>&gt;</span>{notification.message}<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+                        <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">className</span>=<span class="hljs-string">&quot;notification-time&quot;</span>&gt;</span>
+                            {new Date(notification.timestamp).toLocaleString()}
+                        <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+                    <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+                ))}
+            <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span></span>
+    );
+}
+</code></pre>
+<h2 id="-自定义-hook-开发">🔧 自定义 Hook 开发</h2>
+<h3 id="创建专用-hook">创建专用 Hook</h3>
+<pre><code class="language-typescript"><span class="hljs-comment">// hooks/useGameWebSocket.ts</span>
+<span class="hljs-keyword">import</span> { useWebSocket, useWebSocketMessage } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;@/components/layout/websocket&#x27;</span>;
+
+<span class="hljs-keyword">interface</span> <span class="hljs-title class_">GameMessage</span> {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">&#x27;game_state&#x27;</span> | <span class="hljs-string">&#x27;player_action&#x27;</span> | <span class="hljs-string">&#x27;game_event&#x27;</span>;
+    <span class="hljs-attr">data</span>: <span class="hljs-built_in">any</span>;
+    playerId?: <span class="hljs-built_in">string</span>;
+}
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">useGameWebSocket</span>(<span class="hljs-params">gameId: <span class="hljs-built_in">string</span>, playerId: <span class="hljs-built_in">string</span></span>) {
+    <span class="hljs-keyword">const</span> webSocket = <span class="hljs-title function_">useWebSocket</span>({
+        <span class="hljs-attr">config</span>: {
+            <span class="hljs-attr">url</span>: <span class="hljs-string">`wss://game.example.com/ws/<span class="hljs-subst">${gameId}</span>`</span>,
+            <span class="hljs-attr">reconnect</span>: <span class="hljs-literal">true</span>,
+            <span class="hljs-attr">onOpen</span>: <span class="hljs-function">() =&gt;</span> {
+                <span class="hljs-comment">// 加入游戏</span>
+                <span class="hljs-title function_">send</span>({ <span class="hljs-attr">type</span>: <span class="hljs-string">&#x27;join_game&#x27;</span>, playerId });
+            }
+        }
+    });
+
+    <span class="hljs-keyword">const</span> { <span class="hljs-attr">messages</span>: gameMessages } = useWebSocketMessage&lt;<span class="hljs-title class_">GameMessage</span>&gt;({
+        <span class="hljs-attr">client</span>: <span class="hljs-literal">null</span>,
+        <span class="hljs-attr">filter</span>: (data): data is <span class="hljs-title class_">GameMessage</span> =&gt;
+            data &amp;&amp; [<span class="hljs-string">&#x27;game_state&#x27;</span>, <span class="hljs-string">&#x27;player_action&#x27;</span>, <span class="hljs-string">&#x27;game_event&#x27;</span>].<span class="hljs-title function_">includes</span>(data.<span class="hljs-property">type</span>)
+    });
+
+    <span class="hljs-keyword">const</span> sendPlayerAction = <span class="hljs-title function_">useCallback</span>(<span class="hljs-function">(<span class="hljs-params">action: <span class="hljs-built_in">any</span></span>) =&gt;</span> {
+        <span class="hljs-keyword">return</span> webSocket.<span class="hljs-title function_">send</span>({
+            <span class="hljs-attr">type</span>: <span class="hljs-string">&#x27;player_action&#x27;</span>,
+            <span class="hljs-attr">data</span>: action,
+            playerId
+        });
+    }, [webSocket.<span class="hljs-property">send</span>, playerId]);
+
+    <span class="hljs-keyword">const</span> gameState = <span class="hljs-title function_">useMemo</span>(<span class="hljs-function">() =&gt;</span> {
+        <span class="hljs-keyword">const</span> stateMessage = gameMessages
+            .<span class="hljs-title function_">filter</span>(<span class="hljs-function"><span class="hljs-params">msg</span> =&gt;</span> msg.<span class="hljs-property">type</span> === <span class="hljs-string">&#x27;game_state&#x27;</span>)
+            .<span class="hljs-title function_">pop</span>();
+        <span class="hljs-keyword">return</span> stateMessage?.<span class="hljs-property">data</span> || <span class="hljs-literal">null</span>;
+    }, [gameMessages]);
+
+    <span class="hljs-keyword">return</span> {
+        ...webSocket,
+        gameMessages,
+        gameState,
+        sendPlayerAction
+    };
+}
+</code></pre>
+<h3 id="创建中间件">创建中间件</h3>
+<pre><code class="language-typescript"><span class="hljs-comment">// middleware/authMiddleware.ts</span>
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">createAuthMiddleware</span>(<span class="hljs-params">getToken: () =&gt; <span class="hljs-built_in">string</span></span>) {
+    <span class="hljs-keyword">return</span> {
+        <span class="hljs-attr">beforeConnect</span>: <span class="hljs-function">(<span class="hljs-params">config: WebSocketConfig</span>) =&gt;</span> {
+            <span class="hljs-keyword">const</span> token = <span class="hljs-title function_">getToken</span>();
+            <span class="hljs-keyword">return</span> {
+                ...config,
+                <span class="hljs-attr">url</span>: <span class="hljs-string">`<span class="hljs-subst">${config.url}</span>?token=<span class="hljs-subst">${token}</span>`</span>
+            };
+        },
+
+        <span class="hljs-attr">beforeSend</span>: <span class="hljs-function">(<span class="hljs-params">message: <span class="hljs-built_in">any</span></span>) =&gt;</span> {
+            <span class="hljs-keyword">return</span> {
+                ...message,
+                <span class="hljs-attr">timestamp</span>: <span class="hljs-title class_">Date</span>.<span class="hljs-title function_">now</span>(),
+                <span class="hljs-attr">token</span>: <span class="hljs-title function_">getToken</span>()
+            };
+        },
+
+        <span class="hljs-attr">afterReceive</span>: <span class="hljs-function">(<span class="hljs-params">data: <span class="hljs-built_in">any</span></span>) =&gt;</span> {
+            <span class="hljs-keyword">if</span> (data.<span class="hljs-property">type</span> === <span class="hljs-string">&#x27;auth_error&#x27;</span>) {
+                <span class="hljs-comment">// 处理认证错误</span>
+                <span class="hljs-variable language_">window</span>.<span class="hljs-property">location</span>.<span class="hljs-property">href</span> = <span class="hljs-string">&#x27;/login&#x27;</span>;
+            }
+            <span class="hljs-keyword">return</span> data;
+        }
+    };
+}
+
+<span class="hljs-comment">// 使用中间件</span>
+<span class="hljs-keyword">const</span> authMiddleware = <span class="hljs-title function_">createAuthMiddleware</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-variable language_">localStorage</span>.<span class="hljs-title function_">getItem</span>(<span class="hljs-string">&#x27;token&#x27;</span>));
+
+<span class="hljs-keyword">const</span> webSocket = <span class="hljs-title function_">useWebSocket</span>({
+    <span class="hljs-attr">config</span>: {
+        <span class="hljs-attr">url</span>: <span class="hljs-string">&#x27;wss://api.example.com/ws&#x27;</span>,
+        <span class="hljs-attr">middleware</span>: [authMiddleware]
+    }
+});
+</code></pre>
+<h2 id="-性能优化建议">📊 性能优化建议</h2>
+<h3 id="1-消息处理优化">1. 消息处理优化</h3>
+<pre><code class="language-typescript"><span class="hljs-comment">// ✅ 使用 useMemo 缓存处理结果</span>
+<span class="hljs-keyword">const</span> processedMessages = <span class="hljs-title function_">useMemo</span>(<span class="hljs-function">() =&gt;</span> {
+    <span class="hljs-keyword">return</span> messages
+        .<span class="hljs-title function_">filter</span>(<span class="hljs-function"><span class="hljs-params">msg</span> =&gt;</span> msg.<span class="hljs-property">type</span> === <span class="hljs-string">&#x27;important&#x27;</span>)
+        .<span class="hljs-title function_">sort</span>(<span class="hljs-function">(<span class="hljs-params">a, b</span>) =&gt;</span> b.<span class="hljs-property">timestamp</span> - a.<span class="hljs-property">timestamp</span>)
+        .<span class="hljs-title function_">slice</span>(<span class="hljs-number">0</span>, <span class="hljs-number">10</span>);
+}, [messages]);
+
+<span class="hljs-comment">// ✅ 使用防抖处理频繁消息</span>
+<span class="hljs-keyword">const</span> debouncedHandler = <span class="hljs-title function_">useMemo</span>(
+    <span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">debounce</span>(<span class="hljs-function">(<span class="hljs-params">data</span>) =&gt;</span> {
+        <span class="hljs-comment">// 处理消息</span>
+    }, <span class="hljs-number">100</span>),
+    []
+);
+
+<span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+    <span class="hljs-keyword">const</span> unsubscribe = <span class="hljs-title function_">onMessage</span>(debouncedHandler);
+    <span class="hljs-keyword">return</span> unsubscribe;
+}, [onMessage, debouncedHandler]);
+</code></pre>
+<h3 id="2-连接池管理">2. 连接池管理</h3>
+<pre><code class="language-typescript"><span class="hljs-comment">// 对于多个 WebSocket 连接的场景</span>
+<span class="hljs-keyword">const</span> connectionPool = <span class="hljs-title function_">useWebSocketPool</span>(
+    { <span class="hljs-attr">reconnect</span>: <span class="hljs-literal">true</span> },
+    [
+        <span class="hljs-string">&#x27;wss://api1.example.com/ws&#x27;</span>,
+        <span class="hljs-string">&#x27;wss://api2.example.com/ws&#x27;</span>,
+        <span class="hljs-string">&#x27;wss://api3.example.com/ws&#x27;</span>
+    ],
+    {
+        <span class="hljs-attr">maxActiveConnections</span>: <span class="hljs-number">2</span>,
+        <span class="hljs-attr">loadBalancing</span>: <span class="hljs-string">&#x27;round-robin&#x27;</span>
+    }
+);
+
+<span class="hljs-comment">// 使用负载均衡发送消息</span>
+<span class="hljs-keyword">const</span> sendBalanced = connectionPool.<span class="hljs-property">sendBalanced</span>;
+</code></pre>
+<h3 id="3-内存管理">3. 内存管理</h3>
+<pre><code class="language-typescript"><span class="hljs-comment">// ✅ 限制消息历史大小</span>
+<span class="hljs-keyword">const</span> { messages } = <span class="hljs-title function_">useWebSocketMessage</span>({
+    client,
+    <span class="hljs-attr">maxMessages</span>: <span class="hljs-number">100</span>, <span class="hljs-comment">// 限制最大消息数</span>
+    <span class="hljs-attr">enableHistory</span>: <span class="hljs-literal">false</span> <span class="hljs-comment">// 如果不需要历史记录，禁用它</span>
+});
+
+<span class="hljs-comment">// ✅ 定期清理</span>
+<span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+    <span class="hljs-keyword">const</span> interval = <span class="hljs-built_in">setInterval</span>(<span class="hljs-function">() =&gt;</span> {
+        <span class="hljs-title function_">clearMessages</span>(); <span class="hljs-comment">// 定期清理消息</span>
+    }, <span class="hljs-number">5</span> * <span class="hljs-number">60</span> * <span class="hljs-number">1000</span>); <span class="hljs-comment">// 每5分钟清理一次</span>
+
+    <span class="hljs-keyword">return</span> <span class="hljs-function">() =&gt;</span> <span class="hljs-built_in">clearInterval</span>(interval);
+}, [clearMessages]);
+</code></pre>
+<h2 id="-测试指南">🧪 测试指南</h2>
+<h3 id="单元测试">单元测试</h3>
+<pre><code class="language-typescript"><span class="hljs-comment">// __tests__/useWebSocket.test.ts</span>
+<span class="hljs-keyword">import</span> { renderHook, act } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;@testing-library/react&#x27;</span>;
+<span class="hljs-keyword">import</span> { useWebSocket } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;@/components/layout/websocket&#x27;</span>;
+
+<span class="hljs-title function_">describe</span>(<span class="hljs-string">&#x27;useWebSocket&#x27;</span>, <span class="hljs-function">() =&gt;</span> {
+    <span class="hljs-title function_">it</span>(<span class="hljs-string">&#x27;should connect successfully&#x27;</span>, <span class="hljs-keyword">async</span> () =&gt; {
+        <span class="hljs-keyword">const</span> { result } = <span class="hljs-title function_">renderHook</span>(<span class="hljs-function">() =&gt;</span>
+            <span class="hljs-title function_">useWebSocket</span>({
+                <span class="hljs-attr">config</span>: { <span class="hljs-attr">url</span>: <span class="hljs-string">&#x27;ws://localhost:8080&#x27;</span> }
+            })
+        );
+
+        <span class="hljs-keyword">await</span> <span class="hljs-title function_">act</span>(<span class="hljs-keyword">async</span> () =&gt; {
+            <span class="hljs-keyword">await</span> result.<span class="hljs-property">current</span>.<span class="hljs-title function_">connect</span>();
+        });
+
+        <span class="hljs-title function_">expect</span>(result.<span class="hljs-property">current</span>.<span class="hljs-property">isConnected</span>).<span class="hljs-title function_">toBe</span>(<span class="hljs-literal">true</span>);
+    });
+
+    <span class="hljs-title function_">it</span>(<span class="hljs-string">&#x27;should handle reconnection&#x27;</span>, <span class="hljs-keyword">async</span> () =&gt; {
+        <span class="hljs-keyword">const</span> { result } = <span class="hljs-title function_">renderHook</span>(<span class="hljs-function">() =&gt;</span>
+            <span class="hljs-title function_">useWebSocket</span>({
+                <span class="hljs-attr">config</span>: {
+                    <span class="hljs-attr">url</span>: <span class="hljs-string">&#x27;ws://localhost:8080&#x27;</span>,
+                    <span class="hljs-attr">reconnect</span>: <span class="hljs-literal">true</span>,
+                    <span class="hljs-attr">maxReconnectAttempts</span>: <span class="hljs-number">3</span>
+                }
+            })
+        );
+
+        <span class="hljs-comment">// 模拟连接断开</span>
+        <span class="hljs-title function_">act</span>(<span class="hljs-function">() =&gt;</span> {
+            result.<span class="hljs-property">current</span>.<span class="hljs-title function_">disconnect</span>();
+        });
+
+        <span class="hljs-comment">// 验证重连逻辑</span>
+        <span class="hljs-title function_">expect</span>(result.<span class="hljs-property">current</span>.<span class="hljs-property">isReconnecting</span>).<span class="hljs-title function_">toBe</span>(<span class="hljs-literal">true</span>);
+    });
+});
+</code></pre>
+<h3 id="集成测试">集成测试</h3>
+<pre><code class="language-typescript"><span class="hljs-comment">// __tests__/WebSocketProvider.test.tsx</span>
+<span class="hljs-keyword">import</span> { render, screen } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;@testing-library/react&#x27;</span>;
+<span class="hljs-keyword">import</span> { <span class="hljs-title class_">WebSocketProvider</span>, useWebSocketContext } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;@/components/layout/websocket&#x27;</span>;
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">TestComponent</span>(<span class="hljs-params"></span>) {
+    <span class="hljs-keyword">const</span> { isConnected } = <span class="hljs-title function_">useWebSocketContext</span>();
+    <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">div</span>&gt;</span>{isConnected ? &#x27;Connected&#x27; : &#x27;Disconnected&#x27;}<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span></span>;
+}
+
+<span class="hljs-title function_">describe</span>(<span class="hljs-string">&#x27;WebSocketProvider&#x27;</span>, <span class="hljs-function">() =&gt;</span> {
+    <span class="hljs-title function_">it</span>(<span class="hljs-string">&#x27;should provide context to children&#x27;</span>, <span class="hljs-function">() =&gt;</span> {
+        <span class="hljs-title function_">render</span>(
+            <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">WebSocketProvider</span> <span class="hljs-attr">config</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">url:</span> &#x27;<span class="hljs-attr">ws:</span>//<span class="hljs-attr">localhost:8080</span>&#x27; }}&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">TestComponent</span> /&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">WebSocketProvider</span>&gt;</span></span>
+        );
+
+        <span class="hljs-title function_">expect</span>(screen.<span class="hljs-title function_">getByText</span>(<span class="hljs-string">&#x27;Disconnected&#x27;</span>)).<span class="hljs-title function_">toBeInTheDocument</span>();
+    });
+});
+</code></pre>
+<h2 id="-许可证">📄 许可证</h2>
+<p>MIT License</p>
+
+            <script async src="https://cdn.jsdelivr.net/npm/katex-copytex@latest/dist/katex-copytex.min.js"></script>
+            
+        </body>
+        </html>

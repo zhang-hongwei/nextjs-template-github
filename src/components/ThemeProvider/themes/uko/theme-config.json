@@ -1,0 +1,90 @@
+{
+  "name": "Uko Dashboard Theme",
+  "version": "1.0.0",
+  "description": "Modern dashboard theme with clean design",
+  "cssVariables": {
+    "colorSchemeSelector": "data-mui-color-scheme"
+  },
+  "colorSchemes": {
+    "light": {
+      "palette": {
+        "primary": {
+          "lighter": "#E3F2FD",
+          "light": "#90CAF9", 
+          "main": "#2196F3",
+          "dark": "#1976D2",
+          "darker": "#0D47A1",
+          "contrastText": "#FFFFFF"
+        },
+        "secondary": {
+          "lighter": "#F3E5F5",
+          "light": "#CE93D8",
+          "main": "#9C27B0", 
+          "dark": "#7B1FA2",
+          "darker": "#4A148C",
+          "contrastText": "#FFFFFF"
+        },
+        "success": {
+          "lighter": "#E8F5E8",
+          "light": "#81C784",
+          "main": "#4CAF50",
+          "dark": "#388E3C", 
+          "darker": "#1B5E20",
+          "contrastText": "#FFFFFF"
+        },
+        "warning": {
+          "lighter": "#FFF3E0",
+          "light": "#FFB74D",
+          "main": "#FF9800",
+          "dark": "#F57C00",
+          "darker": "#E65100",
+          "contrastText": "#FFFFFF"
+        },
+        "error": {
+          "lighter": "#FFEBEE",
+          "light": "#EF5350",
+          "main": "#F44336",
+          "dark": "#D32F2F",
+          "darker": "#B71C1C",
+          "contrastText": "#FFFFFF"
+        },
+        "info": {
+          "lighter": "#E0F2F1",
+          "light": "#4DB6AC",
+          "main": "#009688",
+          "dark": "#00695C",
+          "darker": "#004D40",
+          "contrastText": "#FFFFFF"
+        },
+        "background": {
+          "default": "#FAFBFC",
+          "paper": "#FFFFFF"
+        },
+        "text": {
+          "primary": "rgba(17, 25, 39, 0.87)",
+          "secondary": "rgba(17, 25, 39, 0.6)"
+        }
+      }
+    },
+    "dark": {
+      "palette": {
+        "background": {
+          "default": "#0A0E27",
+          "paper": "#161B2D"
+        },
+        "text": {
+          "primary": "rgba(255, 255, 255, 0.87)",
+          "secondary": "rgba(255, 255, 255, 0.6)"
+        }
+      }
+    }
+  },
+  "typography": {
+    "fontFamily": "\"Inter\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+    "fontSize": 16
+  },
+  "shape": {
+    "borderRadius": 8
+  },
+  "spacing": 8
+}

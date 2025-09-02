@@ -1,0 +1,24 @@
+.custom-node {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+    border-radius: 4px;
+    cursor: pointer;
+    // border: 1px solid red;
+    transition: all 0.3s ease;
+    height: 100%;
+
+
+    .button-container {
+
+        display: none;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 4px;
+        cursor: pointer;
+
+        transition: all 0.3s ease;
+
+    }
+}

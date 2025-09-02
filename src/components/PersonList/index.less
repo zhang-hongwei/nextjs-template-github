@@ -1,0 +1,17 @@
+.desc-person-item {
+  display: grid;
+  align-items: start;
+  
+  &.two-columns {
+    grid-template-columns: repeat(2, auto);
+    gap: 4px 24px;
+  }
+  
+  &.auto-columns {
+    grid-template-columns: auto 1fr;
+  }
+  
+  span {
+    word-break: break-all;
+  }
+}
