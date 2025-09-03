@@ -1,4 +1,14 @@
-import { WebhookEvent } from '@clerk/nextjs/server';
+// Conditional import for Clerk server
+let WebhookEvent: any = {};
+
+try {
+  const clerkServer = require('@clerk/nextjs/server');
+  WebhookEvent = clerkServer.WebhookEvent || {};
+} catch (error) {
+  // @clerk/nextjs/server not available, use fallback
+  console.warn('Clerk server package not available, using fallback');
+}
+
 import { headers } from 'next/headers';
 import { Webhook } from 'svix';
 

@@ -3,8 +3,6 @@
 import { SessionProvider } from 'next-auth/react';
 import { PropsWithChildren, memo } from 'react';
 
-import { API_ENDPOINTS } from '@/services/_url';
-
 import UserUpdater from './UserUpdater';
 
 /**
@@ -17,12 +15,12 @@ import UserUpdater from './UserUpdater';
 interface NextAuthProps extends PropsWithChildren {
   /**
    * 自定义的 basePath，用于 OAuth 端点
-   * @default API_ENDPOINTS.oauth
+   * @default '/api/auth'
    */
   basePath?: string;
 }
 
-const NextAuth = memo<NextAuthProps>(({ children, basePath = API_ENDPOINTS.oauth }) => {
+const NextAuth = memo<NextAuthProps>(({ children, basePath = '/api/auth' }) => {
   return (
     <SessionProvider basePath={basePath}>
       {children}

@@ -1,8 +1,18 @@
 'use client';
 
-import { ClerkProvider } from '@clerk/nextjs';
+// Conditional import for ClerkProvider
+let ClerkProvider: any = null;
+
+try {
+  const clerkNext = require('@clerk/nextjs');
+  ClerkProvider = clerkNext.ClerkProvider;
+} catch (error) {
+  // @clerk/nextjs not available, create a fallback
+  console.warn('Clerk Next.js package not available, using fallback');
+  ClerkProvider = ({ children }: { children: React.ReactNode }) => <>{children}</>;
+}
+
 import { PropsWithChildren, memo, useEffect, useMemo, useState, useTransition } from 'react';
-import { useTranslation } from 'react-i18next';
 
 // Feature flag can be controlled via environment variables or props
 // For now, we'll use a simple default or prop-based approach
@@ -55,11 +65,6 @@ const Clerk = memo<ClerkAuthProps>(({
   // Use environment variable or prop to control sign-up feature
   const envEnableSignUp = process.env.NEXT_PUBLIC_ENABLE_CLERK_SIGNUP !== 'false';
   const appearance = useAppearance();
-  const {
-    i18n: { language, getResourceBundle },
-  } = useTranslation('clerk');
-
-  const localization = useMemo(() => getResourceBundle(language, 'clerk'), [language]);
 
   // 修复 SSR 与客户端主题不一致问题
   // Clerk 内部会重新应用 SSR props，覆盖客户端 props
@@ -95,7 +100,6 @@ const Clerk = memo<ClerkAuthProps>(({
   return (
     <ClerkProvider
       appearance={updatedAppearance}
-      localization={localization}
       signInUrl={signInUrl}
       signUpUrl={finalSignUpUrl}
     >

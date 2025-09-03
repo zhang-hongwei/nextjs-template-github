@@ -147,6 +147,10 @@ export const getAuthConfig = () => {
        * whether to enabled clerk
        */
       NEXT_PUBLIC_ENABLE_CLERK_AUTH: z.boolean().optional(),
+      /**
+       * whether to enable clerk (can be controlled by NEXT_PUBLIC_ENABLE_CLERK)
+       */
+      NEXT_PUBLIC_ENABLE_CLERK: z.string().optional(),
 
       NEXT_PUBLIC_ENABLE_NEXT_AUTH: z.boolean().optional(),
     },
@@ -211,7 +215,11 @@ export const getAuthConfig = () => {
 
     runtimeEnv: {
       // Clerk
-      NEXT_PUBLIC_ENABLE_CLERK_AUTH: !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
+      NEXT_PUBLIC_ENABLE_CLERK_AUTH: 
+        process.env.NEXT_PUBLIC_ENABLE_CLERK !== 'false' && 
+        process.env.NEXT_PUBLIC_ENABLE_CLERK !== '0' &&
+        !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
+      NEXT_PUBLIC_ENABLE_CLERK: process.env.NEXT_PUBLIC_ENABLE_CLERK,
       NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
       CLERK_SECRET_KEY: process.env.CLERK_SECRET_KEY,
       CLERK_WEBHOOK_SECRET: process.env.CLERK_WEBHOOK_SECRET,

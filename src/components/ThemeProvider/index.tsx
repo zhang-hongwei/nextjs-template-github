@@ -27,7 +27,7 @@ const ThemeRegistry = ({
   return (
     <ThemeProvider
       theme={customTheme}
-      defaultMode="dark" // 🎯 与 InitColorSchemeScript 保持一致
+      defaultMode="light" // 🎯 与 InitColorSchemeScript 保持一致
       disableTransitionOnChange={false} // 🎨 允许过渡动画，提供更好的用户体验
     >
       <CssBaseline />

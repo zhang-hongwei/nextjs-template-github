@@ -1,0 +1,148 @@
+/* Timeline custom styles - 官方示例样式 */
+.vis-timeline {
+  border: 1px solid #bfbfbf;
+  font-family: purisa, 'comic sans ms', cursive;
+  font-size: 12pt;
+  background: #ffeaa7;
+}
+
+.vis-item {
+  border-color: #97C8EB;
+  background-color: #D5DDF6;
+  font-size: 15px;
+  color: #1A1A1A;
+  box-shadow: 5px 5px 20px rgba(128,128,128, 0.6);
+  border-radius: 10px;
+}
+
+.vis-item.vis-line {
+  border-width: 3px;
+}
+
+.vis-item.vis-dot {
+  border-width: 10px;
+  border-radius: 10px;
+}
+
+.vis-item.vis-selected {
+  border-color: green;
+  background-color: lightgreen;
+}
+
+.vis-time-axis {
+  border-top: 1px solid #bfbfbf;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.vis-time-axis .vis-text {
+  color: #4d4d4d;
+  padding-top: 3px;
+  padding-left: 5px;
+}
+
+.vis-time-axis .vis-text.vis-major {
+  font-weight: bold;
+}
+
+.vis-time-axis .vis-grid.vis-minor {
+  border-left: 1px solid #e5e5e5;
+}
+
+.vis-time-axis .vis-grid.vis-major {
+  border-left: 1px solid #bfbfbf;
+}
+
+.vis-panel.vis-background.vis-horizontal {
+  border-bottom: 1px solid #bfbfbf;
+  border-top: 1px solid #bfbfbf;
+}
+
+.vis-panel.vis-background.vis-horizontal .vis-grid.vis-horizontal {
+  border-top: 1px solid #e5e5e5;
+}
+
+/* 禁用不必要的视觉效果 */
+.vis-timeline .vis-panel {
+  border: none !important;
+}
+
+.vis-timeline .vis-panel.vis-center,
+.vis-timeline .vis-panel.vis-left,
+.vis-timeline .vis-panel.vis-right {
+  border: none !important;
+}
+
+/* 隐藏配置面板和调试工具 */
+.vis-configuration-wrapper,
+.vis-configuration,
+.vis-config-button,
+.vis-config-popup,
+.vis-config-rangeinput,
+.vis-config-checkbox,
+.vis-config-select,
+.vis-config-text,
+.vis-config-colorpicker {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* 确保配置面板容器也被隐藏 */
+div[class*="vis-configuration"],
+div[class*="configuration"] {
+  display: none !important;
+}
+
+.vis-item .vis-item-content {
+  padding: 6px 12px !important;
+  font-weight: 500 !important;
+}
+
+.vis-item.vis-point {
+  background-color: rgba(25, 118, 210, 0.9) !important;
+  border-color: rgba(25, 118, 210, 1) !important;
+  color: white !important;
+}
+
+.vis-item.vis-box,
+.vis-item.vis-range {
+  background-color: rgba(25, 118, 210, 0.1) !important;
+  border-color: rgba(25, 118, 210, 0.8) !important;
+  color: rgba(25, 118, 210, 1) !important;
+}
+
+.vis-item.vis-background {
+  background-color: rgba(158, 158, 158, 0.1) !important;
+  border: none !important;
+}
+
+.vis-time-axis {
+  border-top: 1px solid #e0e0e0 !important;
+}
+
+.vis-time-axis .vis-text {
+  color: rgba(0, 0, 0, 0.6) !important;
+  font-size: 12px !important;
+}
+
+.vis-group {
+  border-bottom: 1px solid #f0f0f0 !important;
+}
+
+.vis-labelset .vis-label {
+  color: rgba(0, 0, 0, 0.87) !important;
+  font-weight: 500 !important;
+  padding: 8px 12px !important;
+  background-color: #fafafa !important;
+  border-right: 1px solid #e0e0e0 !important;
+}
+
+.vis-panel.vis-left {
+  border-right: 1px solid #e0e0e0 !important;
+}
+
+.vis-current-time {
+  background-color: rgba(244, 67, 54, 0.8) !important;
+  width: 3px !important;
+}

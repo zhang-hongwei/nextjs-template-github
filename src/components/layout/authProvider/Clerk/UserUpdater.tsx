@@ -1,6 +1,18 @@
 'use client';
 
-import { useClerk, useUser } from '@clerk/nextjs';
+// Conditional imports for Clerk hooks
+let useClerk: any = () => ({});
+let useUser: any = () => ({ isLoaded: true, user: null, isSignedIn: false });
+
+try {
+  const clerkNext = require('@clerk/nextjs');
+  useClerk = clerkNext.useClerk || (() => ({}));
+  useUser = clerkNext.useUser || (() => ({ isLoaded: true, user: null, isSignedIn: false }));
+} catch (error) {
+  // @clerk/nextjs not available, use fallbacks
+  console.warn('Clerk Next.js hooks not available, using fallback');
+}
+
 import { memo } from 'react';
 import { createStoreUpdater } from 'zustand-utils';
 
