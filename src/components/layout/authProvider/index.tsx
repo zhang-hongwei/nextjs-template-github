@@ -16,21 +16,10 @@ import NoAuth from './NoAuth';
  * 
  * @param children - 子组件
  */
-interface AuthProviderProps extends PropsWithChildren {
-  /**
-   * 可选的认证类型，用于强制指定认证方案
-   * 如果不指定，将根据环境变量自动选择
-   */
-  authType?: 'clerk' | 'nextauth' | 'none';
-}
+interface AuthProviderProps extends PropsWithChildren {}
 
-const AuthProvider = memo<AuthProviderProps>(({ children, authType }) => {
-  // 如果指定了认证类型，使用指定的类型
-  if (authType === 'clerk') return <Clerk>{children}</Clerk>;
-  if (authType === 'nextauth') return <NextAuth>{children}</NextAuth>;
-  if (authType === 'none') return <NoAuth>{children}</NoAuth>;
-
-  // 否则根据环境变量自动选择
+const AuthProvider = memo<AuthProviderProps>(({ children }) => {
+  // 根据环境变量自动选择认证方案
   if (authEnv.NEXT_PUBLIC_ENABLE_CLERK_AUTH) return <Clerk>{children}</Clerk>;
   if (authEnv.NEXT_PUBLIC_ENABLE_NEXT_AUTH) return <NextAuth>{children}</NextAuth>;
 

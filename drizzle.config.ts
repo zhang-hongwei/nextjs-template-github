@@ -28,6 +28,6 @@ export default {
   out: "./src/database/migrations",
 
   // Path to your schema sources
-  schema: ["./src/database/schema", "./src/database/schemas"],
+  schema: ["./src/database/schema"],
   strict: true,
 } satisfies Config;

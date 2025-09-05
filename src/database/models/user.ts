@@ -1,32 +1,31 @@
 import { eq } from 'drizzle-orm';
-import type { NeonDatabase } from 'drizzle-orm/neon-serverless';
-
-import * as schema from '../schemas';
+import type { DB } from '../client';
+import { users, type User } from '../schema/users';
 
 export interface LobeUser {
   id: string;
   name?: string | null;
   email?: string | null;
-  avatar?: string | null;
+  image?: string | null; // 更新为 image，兼容 NextAuth
   emailVerified?: Date | null;
   createdAt?: Date;
   updatedAt?: Date;
 }
 
 export class UserModel {
-  private db: NeonDatabase<typeof schema>;
+  private db: DB;
   private userId?: string;
 
-  constructor(db: NeonDatabase<typeof schema>, userId?: string) {
+  constructor(db: DB, userId?: string) {
     this.db = db;
     this.userId = userId;
   }
 
-  static async findById(db: NeonDatabase<typeof schema>, id: string): Promise<LobeUser | null> {
+  static async findById(db: DB, id: string): Promise<LobeUser | null> {
     const result = await db
       .select()
-      .from(schema.users)
-      .where(eq(schema.users.id, id))
+      .from(users)
+      .where(eq(users.id, id))
       .limit(1);
     
     return result[0] ? {
@@ -34,17 +33,17 @@ export class UserModel {
       name: result[0].name,
       email: result[0].email,
       emailVerified: result[0].emailVerified,
-      avatar: result[0].avatar,
+      image: result[0].image, // 更新字段名
       createdAt: result[0].createdAt,
       updatedAt: result[0].updatedAt,
     } : null;
   }
 
-  static async findByEmail(db: NeonDatabase<typeof schema>, email: string): Promise<LobeUser | null> {
+  static async findByEmail(db: DB, email: string): Promise<LobeUser | null> {
     const result = await db
       .select()
-      .from(schema.users)
-      .where(eq(schema.users.email, email))
+      .from(users)
+      .where(eq(users.email, email))
       .limit(1);
     
     return result[0] ? {
@@ -52,21 +51,20 @@ export class UserModel {
       name: result[0].name,
       email: result[0].email,
       emailVerified: result[0].emailVerified,
-      avatar: result[0].avatar,
+      image: result[0].image,
       createdAt: result[0].createdAt,
       updatedAt: result[0].updatedAt,
     } : null;
   }
 
-  static async createUser(db: NeonDatabase<typeof schema>, userData: Partial<LobeUser>): Promise<LobeUser> {
+  static async createUser(db: DB, userData: Partial<LobeUser>): Promise<LobeUser> {
     const result = await db
-      .insert(schema.users)
+      .insert(users)
       .values({
-        id: userData.id,
         name: userData.name,
         email: userData.email || '',
         emailVerified: userData.emailVerified,
-        avatar: userData.avatar,
+        image: userData.image,
       })
       .returning();
     
@@ -77,31 +75,31 @@ export class UserModel {
       name: result[0].name,
       email: result[0].email,
       emailVerified: result[0].emailVerified,
-      avatar: result[0].avatar,
+      image: result[0].image,
       createdAt: result[0].createdAt,
       updatedAt: result[0].updatedAt,
     };
   }
 
-  static async deleteUser(db: NeonDatabase<typeof schema>, id: string): Promise<void> {
+  static async deleteUser(db: DB, id: string): Promise<void> {
     await db
-      .delete(schema.users)
-      .where(eq(schema.users.id, id));
+      .delete(users)
+      .where(eq(users.id, id));
   }
 
   async updateUser(userData: Partial<LobeUser>): Promise<LobeUser | null> {
     if (!this.userId) throw new Error('User ID is required for update');
     
     const result = await this.db
-      .update(schema.users)
+      .update(users)
       .set({
         name: userData.name,
         email: userData.email,
         emailVerified: userData.emailVerified,
-        avatar: userData.avatar,
+        image: userData.image,
         updatedAt: new Date(),
       })
-      .where(eq(schema.users.id, this.userId))
+      .where(eq(users.id, this.userId))
       .returning();
     
     if (!result[0]) return null;
@@ -111,7 +109,7 @@ export class UserModel {
       name: result[0].name,
       email: result[0].email,
       emailVerified: result[0].emailVerified,
-      avatar: result[0].avatar,
+      image: result[0].image,
       createdAt: result[0].createdAt,
       updatedAt: result[0].updatedAt,
     };

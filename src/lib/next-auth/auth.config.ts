@@ -1,50 +1,84 @@
-import type { NextAuthConfig } from 'next-auth';
+import type { NextAuthConfig } from "next-auth";
 
-import { authEnv } from '@/config/auth';
-
-import { ssoProviders } from './sso-providers';
-
-export const initSSOProviders = () => {
-  return authEnv.NEXT_PUBLIC_ENABLE_NEXT_AUTH
-    ? authEnv.NEXT_AUTH_SSO_PROVIDERS.split(/[,，]/).map((provider) => {
-        const validProvider = ssoProviders.find((item) => item.id === provider.trim());
-
-        if (validProvider) return validProvider.provider;
-
-        throw new Error(`[NextAuth] provider ${provider} is not supported`);
-      })
-    : [];
-};
-
-// Notice this is only an object, not a full Auth.js instance
-export default {
+export const authConfig = {
+  // 会话配置
+  session: {
+    strategy: "jwt" as const,
+    maxAge: 30 * 24 * 60 * 60, // 30天
+    updateAge: 24 * 60 * 60,   // 24小时更新一次
+  },
+  
+  // 页面路由
+  pages: {
+    signIn: "/auth/signin",
+    signOut: "/auth/signout", 
+    error: "/auth/error",
+    verifyRequest: "/auth/verify-request",
+  },
+  
+  // Cookie配置
+  cookies: {
+    sessionToken: {
+      name: `next-auth.session-token`,
+      options: {
+        httpOnly: true,
+        sameSite: "lax" as const,
+        path: "/",
+        secure: process.env.NODE_ENV === "production",
+      },
+    },
+  },
+  
+  // 调试配置
+  debug: process.env.NODE_ENV === "development",
+  
+  // 信任主机
+  trustHost: process.env.AUTH_TRUST_HOST === "true",
+  
+  // 回调配置
   callbacks: {
-    // Note: Data processing order of callback: authorize --> jwt --> session
-    async jwt({ token, user }) {
-      // ref: https://authjs.dev/guides/extending-the-session#with-jwt
-      if (user?.id) {
-        token.userId = user?.id;
+    async jwt({ token, user, account }) {
+      // JWT处理逻辑
+      if (user) {
+        token.id = user.id;
+        token.provider = account?.provider;
       }
+      
       return token;
     },
-    async session({ session, token, user }) {
-      if (session.user) {
-        // ref: https://authjs.dev/guides/extending-the-session#with-database
-        if (user) {
-          session.user.id = user.id;
-        } else {
-          session.user.id = (token.userId ?? session.user.id) as string;
-        }
+    
+    async session({ session, token }) {
+      // Session处理逻辑
+      if (token && session.user) {
+        session.user.id = token.sub as string;
+        session.user.provider = token.provider as string;
       }
+      
       return session;
     },
+    
+    async redirect({ url, baseUrl }) {
+      // 重定向逻辑
+      if (url.startsWith("/")) return `${baseUrl}${url}`;
+      else if (new URL(url).origin === baseUrl) return url;
+      return baseUrl;
+    },
   },
-  debug: authEnv.NEXT_AUTH_DEBUG,
-  pages: {
-    error: '/next-auth/error',
-    signIn: '/next-auth/signin',
+  
+  // 事件处理
+  events: {
+    async signIn({ user, account }) {
+      console.log(`[AUTH] 用户登录: ${user.email} via ${account?.provider}`);
+    },
+    
+    async signOut({ session }) {
+      console.log(`[AUTH] 用户登出: ${session?.user?.email || 'unknown'}`);
+    },
+    
+    async createUser({ user }) {
+      console.log(`[AUTH] 新用户创建: ${user.email}`);
+    },
   },
-  providers: initSSOProviders(),
-  secret: authEnv.NEXT_AUTH_SECRET,
-  trustHost: process.env?.AUTH_TRUST_HOST ? process.env.AUTH_TRUST_HOST === 'true' : true,
 } satisfies NextAuthConfig;
+
+export default authConfig;

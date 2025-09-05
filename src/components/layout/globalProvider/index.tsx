@@ -1,45 +1,31 @@
 "use client";
-import { PropsWithChildren } from "react";
+
+import { PropsWithChildren, Suspense } from "react";
+import { AppRouterCacheProvider } from "@mui/material-nextjs/v13-appRouter";
+import { ErrorBoundary } from "@/components/react-error-boundary";
+
 import QueryClientContext from "./queryClientProvider";
 import ThemeRegistry from "@/components/ThemeProvider";
-import { Suspense } from "react";
 import { GlobalStoreProvider } from "./globalStore";
 import NProgressDone from "@/components/NProgress";
+import ErrorFallback from "./error-fallback";
+
 import "nprogress/nprogress.css";
-import dynamic from "next/dynamic";
-import { WebSocketProvider } from "@/components/layout/websocket/providers/WebSocketProvider";
-import { AppRouterCacheProvider } from "@mui/material-nextjs/v13-appRouter";
-import {
-  ErrorBoundary,
-  FallbackProps,
-} from "@/components/react-error-boundary";
-import styles from "./error-fallback.module.css";
 
-const ErrorFallback = () => (
-  <div className={styles.errorFallback}>
-    <h2 className={styles.errorTitle}>页面出现错误</h2>
-    <p className={styles.errorMessage}>
-      抱歉，页面遇到了意外错误，请刷新页面重试
-    </p>
-    <button className={styles.errorButton}>重新加载</button>
-  </div>
-);
+interface GlobalLayoutProps extends PropsWithChildren {}
 
-const GlobalLayout = ({ children }: PropsWithChildren) => {
+const GlobalLayout: React.FC<GlobalLayoutProps> = ({ children }) => {
   return (
     <AppRouterCacheProvider options={{ enableCssLayer: true, key: "mui" }}>
-      <Suspense>
+      <Suspense fallback={<div>Loading...</div>}>
         <GlobalStoreProvider>
           <ThemeRegistry>
             <QueryClientContext>
               <ErrorBoundary
-                fallback={<ErrorFallback></ErrorFallback>}
+                fallback={<ErrorFallback />}
                 onError={(error, errorInfo) => {
-                  console.error(
-                    "Global error boundary caught:",
-                    error,
-                    errorInfo
-                  );
+                  console.error("Global error boundary caught:", error, errorInfo);
+                  // TODO: 可以在这里添加错误上报逻辑
                 }}
               >
                 {children}
