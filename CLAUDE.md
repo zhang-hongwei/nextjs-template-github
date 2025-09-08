@@ -1,0 +1,1 @@
+- 每次编码之前，必须先读取.claude/claude.md，.claude/project-instruction.md

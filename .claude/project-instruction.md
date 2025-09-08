@@ -10,6 +10,7 @@
 
 #### Next.js App Router
 
+- ✅ 使用Nextjs 15+，最新版本
 - ✅ 使用 App Router 架构（`app/` 目录）
 - ✅ 客户端组件必须标记 `"use client"`（有状态/事件/浏览器API）
 - ✅ 服务端组件默认无需标记（纯展示/数据获取）
@@ -20,6 +21,13 @@
 - ✅ Modal/Select/Table/Popover → 使用项目封装组件
 - ✅ 文本输入 → 使用 MUI `OutlinedInput`（❌ 禁止 `TextField`）
 - ✅ 其他组件 → 优先使用 MUI 原生组件
+
+#### MUI v7 使用规范
+
+- ✅ 当前项目使用 MUI v7.2.0，必须使用最新语法
+- ✅ Grid 布局使用新语法：`import {Grid} from '@mui/material'`
+- ✅ Grid 尺寸使用 `size` 属性：`<Grid size={{ xs: 12, md: 6 }}>`
+- ❌ 禁止使用旧版 Grid 语法（item/xs/sm/md 作为独立属性）
 
 ### 2. TypeScript 规范
 
@@ -147,8 +155,8 @@ Toast.success("成功");
 import { OutlinedInput } from "@mui/material";
 <OutlinedInput value={value} onChange={handleChange} size="small" fullWidth />
 
-// Grid布局（最新API）
-import Grid from '@mui/material/Grid';
+// Grid布局（MUI v7 最新API）
+import { Grid2 as Grid } from '@mui/material/Grid2';
 <Grid container spacing={2}>
   <Grid size={{ xs: 12, sm: 6, md: 4 }}>响应式内容</Grid>
 </Grid>
