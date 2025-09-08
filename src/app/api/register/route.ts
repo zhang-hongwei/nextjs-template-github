@@ -27,7 +27,11 @@ export async function POST(request: Request) {
 
     if (existingUser) {
       return NextResponse.json(
-        { error: "该邮箱已被注册" },
+        { 
+          success: false,
+          code: 400,
+          message: "该邮箱已被注册" 
+        },
         { status: 400 }
       );
     }
@@ -51,22 +55,32 @@ export async function POST(request: Request) {
 
     return NextResponse.json(
       {
+        success: true,
+        code: 200,
         message: "注册成功",
-        user: newUser,
+        data: newUser,
       },
       { status: 201 }
     );
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: error.errors[0].message },
+        { 
+          success: false,
+          code: 400,
+          message: error.errors[0].message 
+        },
         { status: 400 }
       );
     }
 
     console.error("Registration error:", error);
     return NextResponse.json(
-      { error: "注册失败，请稍后重试" },
+      { 
+        success: false,
+        code: 500,
+        message: "注册失败，请稍后重试" 
+      },
       { status: 500 }
     );
   }

@@ -156,9 +156,9 @@ import { OutlinedInput } from "@mui/material";
 <OutlinedInput value={value} onChange={handleChange} size="small" fullWidth />
 
 // Grid布局（MUI v7 最新API）
-import { Grid2 as Grid } from '@mui/material/Grid2';
+import { Grid } from '@mui/material';
 <Grid container spacing={2}>
-  <Grid size={{ xs: 12, sm: 6, md: 4 }}>响应式内容</Grid>
+  <Grid size={12}>响应式内容</Grid>
 </Grid>
 
 // Stack布局

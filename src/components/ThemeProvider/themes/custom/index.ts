@@ -27,7 +27,7 @@ export function createCustomTheme(config?: any): Theme {
     ...paletteConfig,
     typography: createTypographyConfig(config),
     shape: {
-      borderRadius: 8, //圆角
+      borderRadius: 12, // UKO风格圆角
     },
     spacing: 8, // 间距
     breakpoints: createBreakpointsConfig(config),

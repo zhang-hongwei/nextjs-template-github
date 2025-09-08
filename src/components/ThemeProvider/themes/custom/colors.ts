@@ -17,28 +17,28 @@ export const withAlphas = (color: any) => {
   };
 };
 
-// 🎨 中性色系（标准化 50-900）
+// 🎨 中性色系（基于UKO Dashboard）
 export const neutral = {
-  50: "#FFF", // --grayscale-gs-white
-  100: "#FDFDFD", // --grayscale-gs-quarterly-2
-  200: "#FAFAFA", // --grayscale-gs-background
-  300: "#F3F4F7", // --grayscale-gs-background-darker
-  400: "#DFDFE4", // --grayscale-gs-quarterly-1
-  500: "#D0D0D7", // --grayscale-gs-tetriary-2
-  600: "#B0B0BC", // --grayscale-gs-tetriary-1
-  700: "#A1A1AF", // --grayscale-gs-secondary-2
-  800: "#68687B", // --grayscale-gs-secondary-1
-  900: "#43434E", // --primary-2
-  950: "#232329", // --grayscale-gs-primary
+  50: "#FFFFFF",
+  100: "#F8F9FA",
+  200: "#F3F5F9", // 主背景色
+  300: "#E0E0E0",
+  400: "#C4C4C4",
+  500: "#9E9E9E",
+  600: "#757575",
+  700: "#616161",
+  800: "#424242",
+  900: "#2C3E50", // 深色文字
+  950: "#1E1E2E", // 暗色模式背景
 };
 
 // 🎨 主色系（基于 UKO 主色）
 export const primary = withAlphas({
-  lightest: "#DBDFFF", // --primary-light
-  light: "#CBD0FF", // --primary-light-hover
-  main: "#0076FF", // --primary
-  dark: "#424ED2", // --primary-hover
-  darkest: "#3742A9", // --primary-pressed
+  lightest: "#E3F2FD",
+  light: "#90CAF9",
+  main: "#2065D1", // UKO primary blue
+  dark: "#1565C0",
+  darkest: "#0D47A1",
   contrastText: "#FFFFFF",
 });
 

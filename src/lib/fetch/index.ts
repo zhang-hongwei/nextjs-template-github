@@ -129,9 +129,9 @@ export const _fetch = async ({
     const jsonData = await response.json();
     const { code, message, msg, success } = jsonData;
 
-    if (!success) {
-      Toast.error(message || msg);
-    }
+    // if (!success) {
+    //   Toast.error(message || msg);
+    // }
 
     if ([401, 402, 403, 405, 406].includes(code)) {
       goLogin();
@@ -167,6 +167,24 @@ export const post = async (url: string, params = {}, options = {}) => {
   return await _fetch({
     url,
     method: "post",
+    params,
+    options,
+  });
+};
+
+export const put = async (url: string, params = {}, options = {}) => {
+  return await _fetch({
+    url,
+    method: "put",
+    params,
+    options,
+  });
+};
+
+export const del = async (url: string, params = {}, options = {}) => {
+  return await _fetch({
+    url,
+    method: "delete",
     params,
     options,
   });

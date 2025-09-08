@@ -1,6 +1,9 @@
 import type { NextAuthConfig } from "next-auth";
 
 export const authConfig = {
+  // 密钥配置
+  secret: process.env.NEXT_AUTH_SECRET || process.env.AUTH_SECRET,
+  
   // 会话配置
   session: {
     strategy: "jwt" as const,

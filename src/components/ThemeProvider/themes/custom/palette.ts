@@ -80,7 +80,7 @@ export function createEnhancedPaletteConfig(config?: any) {
         palette: createEnhancedPalette("dark"),
       },
     },
-    defaultColorScheme: "dark",
+    defaultColorScheme: "light",
   };
 }
 

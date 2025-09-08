@@ -11,5 +11,8 @@ export function getDb() {
   return serverDBEnv.DATABASE_DRIVER === "neon" ? getDbNeon() : getDbNode();
 }
 
+// 导出 db 实例
+export const db = getDb();
+
 export { getPgPool };
 export type DB = ReturnType<typeof getDb>;
