@@ -1,29 +1,12 @@
 /**
- * Material-UI 组件样式覆盖 - 完全动态配置
+ * CssBaseline 全局样式配置
+ * 包含滚动条样式、HTML/Body 样式等全局重置样式
  */
 
 import type { Theme, Components } from "@mui/material/styles";
-import { Paper } from "@mui/material";
 
-declare module "@mui/material/Button" {
-  interface ButtonPropsVariantOverrides {
-    link: true;
-  }
-}
-
-declare module "@mui/material/Paper" {
-  interface PaperPropsVariantOverrides {
-    panel: true;
-  }
-}
-
-// 动态组件配置：完全依赖主题参数
-export function createComponentsConfig(theme: Theme): Components {
-  const { palette, spacing, transitions, shadows } = theme;
-  console.log("log===palette>>>", palette);
-
+export function createCssBaselineConfig(): Components<Theme> {
   return {
-    // 全局滚动条样式
     MuiCssBaseline: {
       styleOverrides: {
         "*": {
