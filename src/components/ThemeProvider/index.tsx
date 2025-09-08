@@ -4,7 +4,6 @@ import * as React from "react";
 import type {} from "@mui/material/themeCssVarsAugmentation";
 import { ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
-import { zhCN } from "@mui/material/locale";
 import createCustomTheme from "./themes/custom";
 
 // 🎨 动态主题注册器，支持不同主题配置
