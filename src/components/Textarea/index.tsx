@@ -1,9 +1,9 @@
-import React from 'react';
-import { Box, TextareaAutosizeProps } from '@mui/material';
-import TextareaAutosize from '@mui/material/TextareaAutosize';
-import Count from '@/components/count';
+import React from "react";
+import { Box, TextareaAutosizeProps } from "@mui/material";
+import TextareaAutosize from "@mui/material/TextareaAutosize";
+import Count from "@/components/count";
 
-interface TextareaProps extends Omit<TextareaAutosizeProps, 'style'> {
+interface TextareaProps extends Omit<TextareaAutosizeProps, "style"> {
   /** 是否显示字符计数 */
   showCount?: boolean;
   /** 最大字符数（显示计数时必填） */
@@ -35,7 +35,7 @@ interface TextareaProps extends Omit<TextareaAutosizeProps, 'style'> {
 const Textarea = ({
   showCount = false,
   maxLength = 400,
-  value = '',
+  value = "",
   error = false,
   style,
   ref,
@@ -78,11 +78,7 @@ const Textarea = ({
         style={defaultStyle}
         {...props}
       />
-      <Count 
-        current={value?.length || 0} 
-        max={maxLength}
-        {...countProps}
-      />
+      <Count current={value?.length || 0} max={maxLength} {...countProps} />
     </Box>
   );
 };
