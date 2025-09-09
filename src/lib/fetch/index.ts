@@ -123,27 +123,42 @@ export const _fetch = async ({
       Toast.dismiss(401);
       Toast.error("登录已过期，请重新登录");
       goLogin();
-      return { code: 1, success: false, message: "登录已过期，请重新登录" };
+      return { 
+        success: false, 
+        code: 401, 
+        message: "登录已过期，请重新登录",
+        error: "登录已过期，请重新登录"
+      };
     }
 
     const jsonData = await response.json();
-    const { code, message, msg, success } = jsonData;
+    const { code, message, success, data, error } = jsonData;
 
     // if (!success) {
-    //   Toast.error(message || msg);
+    //   Toast.error(message || error);
     // }
 
     if ([401, 402, 403, 405, 406].includes(code)) {
       goLogin();
     }
 
-    // 请求失败
+    // 返回统一格式
     return {
-      ...jsonData,
+      success,
+      code,
+      message,
+      data,
+      error,
+      timestamp: jsonData.timestamp,
     };
   } catch (error) {
     console.log("log=error=========>>>", error);
-    throw new Error("系统异常，维护中...");
+    return {
+      success: false,
+      code: 500,
+      message: "系统异常，维护中...",
+      error: error instanceof Error ? error.message : "Unknown error"
+    };
   }
 };
 

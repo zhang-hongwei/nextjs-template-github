@@ -22,14 +22,14 @@ export async function getUserById(id: string) {
 
 export async function listUsers() {
   const db = getDb();
-  return db.select().from(users).orderBy(users.createdAt);
+  return db.select().from(users).orderBy(users.created_at);
 }
 
 export async function updateUser(id: string, data: Partial<NewUser>) {
   const db = getDb();
   const [row] = await db
     .update(users)
-    .set({ ...data, updatedAt: new Date() })
+    .set({ ...data, updated_at: new Date() })
     .where(eq(users.id, id))
     .returning();
   return row;

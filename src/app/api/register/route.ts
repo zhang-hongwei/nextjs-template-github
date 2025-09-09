@@ -1,87 +1,25 @@
-import { NextResponse } from "next/server";
-import bcrypt from "bcryptjs";
-import { z } from "zod";
-import { db, users } from "@/database";
-import { eq } from "drizzle-orm";
+import { userService } from "@/services/user.service";
+import { createApiHandler, fromServiceResponse } from "@/lib/api-response";
 
-const registerSchema = z.object({
-  email: z.string().email("邮箱格式不正确"),
-  password: z.string().min(6, "密码至少6位"),
-  name: z.string().optional(),
+/**
+ * 用户注册 API
+ * 
+ * 职责：
+ * 1. 接收HTTP请求
+ * 2. 调用服务层处理业务逻辑
+ * 3. 返回HTTP响应
+ * 
+ * 不处理：
+ * - 业务逻辑（交给service）
+ * - 数据库操作（交给repository）
+ */
+export const POST = createApiHandler(async (request: Request) => {
+  // 1. 解析请求体
+  const body = await request.json();
+  
+  // 2. 调用服务层处理注册逻辑
+  const result = await userService.register(body);
+  
+  // 3. 统一响应格式
+  return fromServiceResponse(result, "注册成功", 201);
 });
-
-export async function POST(request: Request) {
-  try {
-    const body = await request.json();
-    
-    // Validate input
-    const validatedData = registerSchema.parse(body);
-    const { email, password, name } = validatedData;
-
-    // Check if user exists
-    const [existingUser] = await db
-      .select()
-      .from(users)
-      .where(eq(users.email, email))
-      .limit(1);
-
-    if (existingUser) {
-      return NextResponse.json(
-        { 
-          success: false,
-          code: 400,
-          message: "该邮箱已被注册" 
-        },
-        { status: 400 }
-      );
-    }
-
-    // Hash password
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    // Create user
-    const [newUser] = await db
-      .insert(users)
-      .values({
-        email,
-        password: hashedPassword,
-        name: name || email.split("@")[0],
-      })
-      .returning({
-        id: users.id,
-        email: users.email,
-        name: users.name,
-      });
-
-    return NextResponse.json(
-      {
-        success: true,
-        code: 200,
-        message: "注册成功",
-        data: newUser,
-      },
-      { status: 201 }
-    );
-  } catch (error) {
-    if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        { 
-          success: false,
-          code: 400,
-          message: error.errors[0].message 
-        },
-        { status: 400 }
-      );
-    }
-
-    console.error("Registration error:", error);
-    return NextResponse.json(
-      { 
-        success: false,
-        code: 500,
-        message: "注册失败，请稍后重试" 
-      },
-      { status: 500 }
-    );
-  }
-}
