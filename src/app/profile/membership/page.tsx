@@ -25,7 +25,7 @@ import {
   LocalOffer,
   Star,
   Check,
-  Crown,
+  Verified,
   CardGiftcard,
   Analytics,
   CloudSync,
@@ -63,7 +63,7 @@ export default function MembershipPage() {
       name: "高级会员",
       price: "¥19.9/月",
       color: "primary",
-      icon: Crown,
+      icon: Verified,
       description: "解锁更多高级功能",
       features: [
         "无限饮食记录",

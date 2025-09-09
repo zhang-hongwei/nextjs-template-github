@@ -1,10 +1,7 @@
 import * as dotenv from "dotenv";
 import type { Config } from "drizzle-kit";
 
-// Read the .env file if it exists, or a file specified by the
-
-// dotenv_config_path parameter that's passed to Node.js
-
+// Load environment variables
 dotenv.config();
 
 let connectionString = process.env.DATABASE_URL;

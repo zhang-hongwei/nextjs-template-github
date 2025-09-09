@@ -1,6 +1,7 @@
 import { eq, desc, and, gte, lte, sql } from "drizzle-orm";
 import { db } from "../client";
-import { mealRecords, healthGoals } from "../schema/mealRecords";
+import { mealRecords } from "../schema/mealRecords";
+import { healthGoals } from "../schema/auth";
 
 // 创建饮食记录
 export async function createMealRecord(data: {
