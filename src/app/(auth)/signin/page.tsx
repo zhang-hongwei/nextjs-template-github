@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Box,
   Button,
@@ -11,23 +11,53 @@ import {
   OutlinedInput,
   Stack,
   Typography,
-  Alert,
   Link as MuiLink,
   Divider,
   Paper,
 } from "@mui/material";
 import Link from "next/link";
+import Toast from "@/components/toast";
 
 export default function SignInPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  // 处理URL中的错误参数
+  useEffect(() => {
+    const error = searchParams.get('error');
+    if (error) {
+      const errorMessages: Record<string, string> = {
+        'CredentialsSignin': '用户名或密码错误',
+        'OAuthSignin': 'OAuth 登录失败',
+        'OAuthCallback': 'OAuth 回调处理失败',
+        'OAuthCreateAccount': '无法创建 OAuth 账户',
+        'EmailCreateAccount': '无法创建邮箱账户',
+        'Callback': '回调处理失败',
+        'OAuthAccountNotLinked': 'OAuth 账户未关联到现有账户',
+        'EmailSignin': '邮箱登录失败',
+        'CredentialsSignup': '注册失败',
+        'SessionRequired': '需要登录访问',
+        'AccessDenied': '访问被拒绝',
+        'Verification': '验证失败',
+        'Configuration': '系统配置错误，请联系管理员',
+      };
+      
+      const message = errorMessages[error] || '登录失败，请稍后重试';
+      Toast.error(message);
+      
+      // 清除URL中的错误参数
+      const url = new URL(window.location.href);
+      url.searchParams.delete('error');
+      url.searchParams.delete('code');
+      window.history.replaceState({}, '', url.toString());
+    }
+  }, [searchParams]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
     setLoading(true);
 
     try {
@@ -38,21 +68,46 @@ export default function SignInPage() {
       });
 
       if (result?.error) {
-        setError(result.error);
-      } else {
+        const errorMessages: Record<string, string> = {
+          'CredentialsSignin': '用户名或密码错误',
+          'OAuthSignin': 'OAuth 登录失败',
+          'OAuthCallback': 'OAuth 回调处理失败',
+          'Configuration': '系统配置错误，请联系管理员',
+        };
+        const message = errorMessages[result.error] || '登录失败，请稍后重试';
+        Toast.error(message);
+      } else if (result?.ok) {
+        Toast.success("登录成功！");
         router.push("/");
         router.refresh();
       }
     } catch (err) {
-      setError("登录失败，请稍后重试");
+      Toast.error("登录失败，请稍后重试");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleOAuthSignIn = (provider: string) => {
+  const handleOAuthSignIn = async (provider: string) => {
     setLoading(true);
-    signIn(provider, { callbackUrl: "/" });
+    try {
+      // OAuth 登录也设置 redirect: false 来避免自动重定向
+      const result = await signIn(provider, { 
+        redirect: false,
+        callbackUrl: "/" 
+      });
+      
+      if (result?.error) {
+        Toast.error(`${provider} 登录失败`);
+        setLoading(false);
+      } else if (result?.ok) {
+        Toast.success("登录成功！");
+        router.push(result.url || "/");
+      }
+    } catch (err) {
+      Toast.error("登录失败，请稍后重试");
+      setLoading(false);
+    }
   };
 
   return (
@@ -76,12 +131,6 @@ export default function SignInPage() {
         <Typography variant="h4" gutterBottom align="center">
           登录
         </Typography>
-
-        {error && (
-          <Alert severity="error" sx={{ mb: 2 }}>
-            {error}
-          </Alert>
-        )}
 
         <form onSubmit={handleSubmit}>
           <Stack spacing={2}>
@@ -123,7 +172,7 @@ export default function SignInPage() {
         <Box sx={{ mt: 2, textAlign: "center" }}>
           <Typography variant="body2">
             还没有账号？
-            <MuiLink component={Link} href="/auth/signup" sx={{ ml: 0.5 }}>
+            <MuiLink component={Link} href="/signup" sx={{ ml: 0.5 }}>
               立即注册
             </MuiLink>
           </Typography>
@@ -142,7 +191,7 @@ export default function SignInPage() {
               使用 GitHub 登录
             </Button>
           )}
-          
+
           {process.env.NEXT_PUBLIC_AUTH_GOOGLE_ID && (
             <Button
               variant="outlined"

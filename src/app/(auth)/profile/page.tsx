@@ -19,7 +19,7 @@ export default function ProfilePage() {
 
   useEffect(() => {
     if (status === "unauthenticated") {
-      router.push("/auth/signin");
+      router.push("/signin");
     }
   }, [status, router]);
 
@@ -124,7 +124,7 @@ export default function ProfilePage() {
               variant="contained"
               color="error"
               fullWidth
-              onClick={() => signOut({ callbackUrl: "/auth/signin" })}
+              onClick={() => signOut({ callbackUrl: "/signin" })}
             >
               退出登录
             </Button>

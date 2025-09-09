@@ -28,12 +28,13 @@ export default function SignUpPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleChange = (field: string) => (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData((prev) => ({
-      ...prev,
-      [field]: e.target.value,
-    }));
-  };
+  const handleChange =
+    (field: string) => (e: React.ChangeEvent<HTMLInputElement>) => {
+      setFormData((prev) => ({
+        ...prev,
+        [field]: e.target.value,
+      }));
+    };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -81,7 +82,7 @@ export default function SignUpPage() {
 
       if (result?.error) {
         setError("注册成功但登录失败，请手动登录");
-        setTimeout(() => router.push("/auth/signin"), 2000);
+        setTimeout(() => router.push("/signin"), 2000);
       } else {
         router.push("/");
         router.refresh();
@@ -184,7 +185,7 @@ export default function SignUpPage() {
         <Box sx={{ mt: 2, textAlign: "center" }}>
           <Typography variant="body2">
             已有账号？
-            <MuiLink component={Link} href="/auth/signin" sx={{ ml: 0.5 }}>
+            <MuiLink component={Link} href="/signin" sx={{ ml: 0.5 }}>
               立即登录
             </MuiLink>
           </Typography>

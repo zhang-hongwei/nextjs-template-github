@@ -84,8 +84,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   
   // 2. 页面路由配置  
   pages: {
-    signIn: "/auth/signin",    // 自定义登录页
-    error: "/auth/error",      // 错误页面
+    signIn: "/signin",    // 自定义登录页
+    error: "/error",      // 错误页面
   },
   
   // 3. 认证提供商配置
@@ -195,7 +195,7 @@ sequenceDiagram
     else Token无效/不存在
         A-->>-M: 返回null
         M->>M: 重定向到登录页
-        M-->>U: 跳转至 /auth/signin
+        M-->>U: 跳转至 /signin
     end
 ```
 
@@ -473,7 +473,7 @@ export default auth((req) => {
   
   if (isProtectedRoute && !session) {
     // 只有在必要时才重定向
-    return NextResponse.redirect(new URL('/auth/signin', req.url));
+    return NextResponse.redirect(new URL('/signin', req.url));
   }
   
   return NextResponse.next();

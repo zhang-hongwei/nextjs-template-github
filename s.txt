@@ -1,0 +1,45 @@
+Project API
+Your API is secured behind an API gateway which requires an API Key for every request.
+You can use the parameters below to use Supabase client libraries.
+
+Project URL
+https://rivyvovqbhziryyimfqk.supabase.co
+
+Copy
+A RESTful endpoint for querying and managing your database.
+API Key
+
+anon
+public
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJpdnl2b3ZxYmh6aXJ5eWltZnFrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTczNDI3MDQsImV4cCI6MjA3MjkxODcwNH0.TPjjRerQybwJXpsDg7twBUGjTZrVbP8OtQUgv9WK1j8
+
+Copy
+This key is safe to use in a browser if you have enabled Row Level Security (RLS) for your tables and configured policies. You may also use the service key which can be found here to bypass RLS.
+
+Javascript
+Dart
+import { createClient } from '@supabase/supabase-js'
+
+const supabaseUrl = 'https://rivyvovqbhziryyimfqk.supabase.co'
+const supabaseKey = process.env.SUPABASE_KEY
+const supabase = createClient(supabaseUrl, supabaseKey)
+
+
+
+API Key
+
+anon
+public
+
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJpdnl2b3ZxYmh6aXJ5eWltZnFrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTczNDI3MDQsImV4cCI6MjA3MjkxODcwNH0.TPjjRerQybwJXpsDg7twBUGjTZrVbP8OtQUgv9WK1j8
+
+
+Project URL
+https://rivyvovqbhziryyimfqk.supabase.co
+
+
+import { createClient } from '@supabase/supabase-js'
+
+const supabaseUrl = 'https://rivyvovqbhziryyimfqk.supabase.co'
+const supabaseKey = process.env.SUPABASE_KEY
+const supabase = createClient(supabaseUrl, supabaseKey)

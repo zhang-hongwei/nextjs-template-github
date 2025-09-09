@@ -114,9 +114,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     maxAge: 30 * 24 * 60 * 60, // 30 天
   },
   pages: {
-    signIn: "/auth/signin",
+    signIn: "/signin",
     signOut: "/auth/signout",  
-    error: "/auth/error",
+    error: "/error",
   },
   providers: [
     // 自建验证系统 - Credentials Provider
@@ -267,10 +267,10 @@ export async function POST(request: Request) {
 
 ### 3.4 登录页面
 
-创建 `src/app/auth/signin/page.tsx`：
+创建 `src/app/signin/page.tsx`：
 
 ```tsx
-// src/app/auth/signin/page.tsx
+// src/app/signin/page.tsx
 "use client";
 
 import { useState } from "react";
@@ -368,10 +368,10 @@ export default function SignInPage() {
 
 ### 3.5 注册页面
 
-创建 `src/app/auth/signup/page.tsx`：
+创建 `src/app/signup/page.tsx`：
 
 ```tsx
-// src/app/auth/signup/page.tsx
+// src/app/signup/page.tsx
 "use client";
 
 import { useState } from "react";
@@ -443,7 +443,7 @@ export default function SignUpPage() {
 
       if (result?.error) {
         setError("注册成功但登录失败，请手动登录");
-        setTimeout(() => router.push("/auth/signin"), 2000);
+        setTimeout(() => router.push("/signin"), 2000);
       } else {
         router.push("/");
         router.refresh();
@@ -668,7 +668,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 更新登录页面，同时支持自建验证和第三方 OAuth：
 
 ```tsx
-// src/app/auth/signin/page.tsx
+// src/app/signin/page.tsx
 export default function SignInPage() {
   // ...现有的自建验证代码
 
@@ -757,10 +757,10 @@ export const { GET, POST } = handlers;
 
 ### 6.2 用户信息展示页面
 
-创建 `src/app/auth/profile/page.tsx`：
+创建 `src/app/profile/page.tsx`：
 
 ```tsx
-// src/app/auth/profile/page.tsx
+// src/app/profile/page.tsx
 "use client";
 
 import { useSession, signOut } from "next-auth/react";
@@ -784,7 +784,7 @@ export default function ProfilePage() {
   }
 
   if (!session) {
-    router.push("/auth/signin");
+    router.push("/signin");
     return null;
   }
 
@@ -854,7 +854,7 @@ export default function ProfilePage() {
               variant="contained"
               color="error"
               fullWidth
-              onClick={() => signOut({ callbackUrl: "/auth/signin" })}
+              onClick={() => signOut({ callbackUrl: "/signin" })}
             >
               退出登录
             </Button>
@@ -952,7 +952,7 @@ export default auth((req) => {
 
   // 如果是受保护的路由且用户未登录，重定向到登录页
   if (isProtectedRoute && !isLoggedIn) {
-    return NextResponse.redirect(new URL('/auth/signin', nextUrl));
+    return NextResponse.redirect(new URL('/signin', nextUrl));
   }
 
   return NextResponse.next();
@@ -1219,6 +1219,6 @@ declare module "next-auth" {
 - [示例代码仓库](https://github.com/nextauthjs/next-auth-example)
 
 **测试地址：**
-- 注册页面: http://localhost:3003/auth/signup
-- 登录页面: http://localhost:3003/auth/signin
-- 个人信息: http://localhost:3003/auth/profile
+- 注册页面: http://localhost:3003/signup
+- 登录页面: http://localhost:3003/signin
+- 个人信息: http://localhost:3003/profile

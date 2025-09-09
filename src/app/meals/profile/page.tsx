@@ -43,14 +43,21 @@ export default function ProfilePage() {
 
   if (status === "loading") {
     return (
-      <Box sx={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <Box
+        sx={{
+          minHeight: "100vh",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
         <Typography>加载中...</Typography>
       </Box>
     );
   }
 
   if (!session) {
-    router.push("/auth/signin");
+    router.push("/signin");
     return null;
   }
 
@@ -58,48 +65,108 @@ export default function ProfilePage() {
     {
       category: "个人信息",
       items: [
-        { icon: Person, label: "个人资料", desc: "头像、昵称、签名", path: "/profile/edit" },
-      ]
+        {
+          icon: Person,
+          label: "个人资料",
+          desc: "头像、昵称、签名",
+          path: "/profile/edit",
+        },
+      ],
     },
     {
       category: "健康设置",
       items: [
-        { icon: FitnessCenter, label: "饮食目标", desc: "减脂、维持、增肌", path: "/profile/goals" },
-      ]
+        {
+          icon: FitnessCenter,
+          label: "饮食目标",
+          desc: "减脂、维持、增肌",
+          path: "/profile/goals",
+        },
+      ],
     },
     {
       category: "个性化",
       items: [
-        { icon: Palette, label: "主题设置", desc: "界面主题与偏好", path: "/profile/theme" },
-        { icon: Notifications, label: "通知设置", desc: "健康提醒", isSwitch: true },
-      ]
+        {
+          icon: Palette,
+          label: "主题设置",
+          desc: "界面主题与偏好",
+          path: "/profile/theme",
+        },
+        {
+          icon: Notifications,
+          label: "通知设置",
+          desc: "健康提醒",
+          isSwitch: true,
+        },
+      ],
     },
     {
       category: "历史与收藏",
       items: [
-        { icon: Bookmark, label: "我的收藏", desc: "餐品、餐厅", badge: "12", path: "/profile/favorites" },
-        { icon: History, label: "历史记录", desc: "浏览历史", path: "/profile/history" },
-        { icon: Star, label: "成就勋章", desc: "挑战与勋章", badge: "3", path: "/profile/achievements" },
-      ]
+        {
+          icon: Bookmark,
+          label: "我的收藏",
+          desc: "餐品、餐厅",
+          badge: "12",
+          path: "/profile/favorites",
+        },
+        {
+          icon: History,
+          label: "历史记录",
+          desc: "浏览历史",
+          path: "/profile/history",
+        },
+        {
+          icon: Star,
+          label: "成就勋章",
+          desc: "挑战与勋章",
+          badge: "3",
+          path: "/profile/achievements",
+        },
+      ],
     },
     {
       category: "高级功能",
       items: [
-        { icon: LocalOffer, label: "会员管理", desc: "订阅与权益", path: "/profile/membership" },
-      ]
+        {
+          icon: LocalOffer,
+          label: "会员管理",
+          desc: "订阅与权益",
+          path: "/profile/membership",
+        },
+      ],
     },
     {
       category: "隐私与安全",
       items: [
-        { icon: Download, label: "数据导出", desc: "导出个人数据", path: "/profile/export" },
-        { icon: Security, label: "隐私设置", desc: "账户安全", path: "/profile/security" },
-        { icon: DeleteForever, label: "删除账号", desc: "永久删除", path: "/profile/delete", danger: true },
-      ]
+        {
+          icon: Download,
+          label: "数据导出",
+          desc: "导出个人数据",
+          path: "/profile/export",
+        },
+        {
+          icon: Security,
+          label: "隐私设置",
+          desc: "账户安全",
+          path: "/profile/security",
+        },
+        {
+          icon: DeleteForever,
+          label: "删除账号",
+          desc: "永久删除",
+          path: "/profile/delete",
+          danger: true,
+        },
+      ],
     },
   ];
 
   return (
-    <Box sx={{ minHeight: "100vh", backgroundColor: "background.default", pb: 8 }}>
+    <Box
+      sx={{ minHeight: "100vh", backgroundColor: "background.default", pb: 8 }}
+    >
       {/* 用户信息卡片 */}
       <Paper
         sx={{
@@ -144,14 +211,14 @@ export default function ProfilePage() {
           <Paper key={section.category} sx={{ borderRadius: 3 }} elevation={1}>
             <Typography
               variant="subtitle2"
-              sx={{ 
-                px: 2, 
-                pt: 2, 
-                pb: 1, 
+              sx={{
+                px: 2,
+                pt: 2,
+                pb: 1,
                 color: "text.secondary",
                 fontWeight: 600,
                 fontSize: "0.75rem",
-                textTransform: "uppercase"
+                textTransform: "uppercase",
               }}
             >
               {section.category}
@@ -168,29 +235,35 @@ export default function ProfilePage() {
                           router.push(item.path);
                         }
                       }}
-                      sx={{ 
-                        px: 2, 
+                      sx={{
+                        px: 2,
                         py: 1.5,
                         "&:hover": {
-                          backgroundColor: item.danger ? "error.light" : "action.hover",
-                        }
+                          backgroundColor: item.danger
+                            ? "error.light"
+                            : "action.hover",
+                        },
                       }}
                     >
                       <ListItemIcon sx={{ minWidth: 40 }}>
-                        <item.icon 
-                          sx={{ 
-                            color: item.danger ? "error.main" : "text.secondary",
-                            fontSize: 20
-                          }} 
+                        <item.icon
+                          sx={{
+                            color: item.danger
+                              ? "error.main"
+                              : "text.secondary",
+                            fontSize: 20,
+                          }}
                         />
                       </ListItemIcon>
                       <ListItemText
                         primary={
-                          <Typography 
-                            variant="body1" 
-                            sx={{ 
-                              color: item.danger ? "error.main" : "text.primary",
-                              fontWeight: 500
+                          <Typography
+                            variant="body1"
+                            sx={{
+                              color: item.danger
+                                ? "error.main"
+                                : "text.primary",
+                              fontWeight: 500,
                             }}
                           >
                             {item.label}
@@ -203,20 +276,22 @@ export default function ProfilePage() {
                         }
                       />
                       {item.badge && (
-                        <Badge 
-                          badgeContent={item.badge} 
+                        <Badge
+                          badgeContent={item.badge}
                           color="primary"
                           sx={{ mr: 1 }}
                         />
                       )}
                       {item.isSwitch ? (
-                        <Switch 
+                        <Switch
                           checked={notifications}
                           size="small"
                           sx={{ mr: -0.5 }}
                         />
                       ) : (
-                        <ChevronRight sx={{ color: "text.disabled", fontSize: 18 }} />
+                        <ChevronRight
+                          sx={{ color: "text.disabled", fontSize: 18 }}
+                        />
                       )}
                     </ListItemButton>
                   </ListItem>
@@ -235,7 +310,7 @@ export default function ProfilePage() {
         <List disablePadding>
           <ListItem disablePadding>
             <ListItemButton
-              onClick={() => signOut({ callbackUrl: "/auth/signin" })}
+              onClick={() => signOut({ callbackUrl: "/signin" })}
               sx={{ px: 2, py: 1.5 }}
             >
               <ListItemIcon sx={{ minWidth: 40 }}>
@@ -243,7 +318,11 @@ export default function ProfilePage() {
               </ListItemIcon>
               <ListItemText
                 primary={
-                  <Typography variant="body1" color="error.main" fontWeight={500}>
+                  <Typography
+                    variant="body1"
+                    color="error.main"
+                    fontWeight={500}
+                  >
                     退出登录
                   </Typography>
                 }

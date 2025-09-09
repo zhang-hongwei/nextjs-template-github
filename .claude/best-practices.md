@@ -543,7 +543,7 @@ test('submits form with valid data', async () => {
 import { test, expect } from '@playwright/test';
 
 test('user can login and view dashboard', async ({ page }) => {
-  await page.goto('/auth/signin');
+  await page.goto('/signin');
   
   await page.fill('[name="email"]', 'user@example.com');
   await page.fill('[name="password"]', 'password123');
