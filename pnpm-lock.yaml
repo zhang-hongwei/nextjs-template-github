@@ -112,16 +112,16 @@ importers:
         version: 17.2.1
       drizzle-dbml-generator:
         specifier: ^0.10.0
-        version: 0.10.0(drizzle-orm@0.44.5(@neondatabase/serverless@0.10.4)(@types/pg@8.11.6)(pg@8.16.3))
+        version: 0.10.0(drizzle-orm@0.44.5(@neondatabase/serverless@0.10.4)(@types/pg@8.11.6)(pg@8.16.3)(postgres@3.4.7))
       drizzle-kit:
         specifier: ^0.31.4
         version: 0.31.4
       drizzle-orm:
         specifier: ^0.44.5
-        version: 0.44.5(@neondatabase/serverless@0.10.4)(@types/pg@8.11.6)(pg@8.16.3)
+        version: 0.44.5(@neondatabase/serverless@0.10.4)(@types/pg@8.11.6)(pg@8.16.3)(postgres@3.4.7)
       drizzle-zod:
         specifier: ^0.8.3
-        version: 0.8.3(drizzle-orm@0.44.5(@neondatabase/serverless@0.10.4)(@types/pg@8.11.6)(pg@8.16.3))(zod@4.1.5)
+        version: 0.8.3(drizzle-orm@0.44.5(@neondatabase/serverless@0.10.4)(@types/pg@8.11.6)(pg@8.16.3)(postgres@3.4.7))(zod@4.1.5)
       echarts:
         specifier: ^6.0.0
         version: 6.0.0
@@ -161,6 +161,9 @@ importers:
       pg:
         specifier: ^8.16.3
         version: 8.16.3
+      postgres:
+        specifier: ^3.4.7
+        version: 3.4.7
       query-string:
         specifier: ^9.2.2
         version: 9.2.2
@@ -2261,6 +2264,10 @@ packages:
   postgres-range@1.1.4:
     resolution: {integrity: sha512-i/hbxIE9803Alj/6ytL7UHQxRvZkI9O4Sy+J3HGc4F4oo/2eQAjTSNJ0bfxyse3bH0nuVesCk+3IRLaMtG3H6w==}
 
+  postgres@3.4.7:
+    resolution: {integrity: sha512-Jtc2612XINuBjIl/QTWsV5UvE8UHuNblcO3vVADSrKsrc6RqGX6lOW1cEo3CM2v0XG4Nat8nI+YM7/f26VxXLw==}
+    engines: {node: '>=12'}
+
   preact-render-to-string@6.5.11:
     resolution: {integrity: sha512-ubnauqoGczeGISiOh6RjX0/cdaF8v/oDXIjO85XALCQjwQP+SB4RDXXtvZ6yTYSjG+PC1QRP2AhPgCEsM2EvUw==}
     peerDependencies:
@@ -4228,9 +4235,9 @@ snapshots:
 
   dotenv@17.2.1: {}
 
-  drizzle-dbml-generator@0.10.0(drizzle-orm@0.44.5(@neondatabase/serverless@0.10.4)(@types/pg@8.11.6)(pg@8.16.3)):
+  drizzle-dbml-generator@0.10.0(drizzle-orm@0.44.5(@neondatabase/serverless@0.10.4)(@types/pg@8.11.6)(pg@8.16.3)(postgres@3.4.7)):
     dependencies:
-      drizzle-orm: 0.44.5(@neondatabase/serverless@0.10.4)(@types/pg@8.11.6)(pg@8.16.3)
+      drizzle-orm: 0.44.5(@neondatabase/serverless@0.10.4)(@types/pg@8.11.6)(pg@8.16.3)(postgres@3.4.7)
 
   drizzle-kit@0.31.4:
     dependencies:
@@ -4241,15 +4248,16 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  drizzle-orm@0.44.5(@neondatabase/serverless@0.10.4)(@types/pg@8.11.6)(pg@8.16.3):
+  drizzle-orm@0.44.5(@neondatabase/serverless@0.10.4)(@types/pg@8.11.6)(pg@8.16.3)(postgres@3.4.7):
     optionalDependencies:
       '@neondatabase/serverless': 0.10.4
       '@types/pg': 8.11.6
       pg: 8.16.3
+      postgres: 3.4.7
 
-  drizzle-zod@0.8.3(drizzle-orm@0.44.5(@neondatabase/serverless@0.10.4)(@types/pg@8.11.6)(pg@8.16.3))(zod@4.1.5):
+  drizzle-zod@0.8.3(drizzle-orm@0.44.5(@neondatabase/serverless@0.10.4)(@types/pg@8.11.6)(pg@8.16.3)(postgres@3.4.7))(zod@4.1.5):
     dependencies:
-      drizzle-orm: 0.44.5(@neondatabase/serverless@0.10.4)(@types/pg@8.11.6)(pg@8.16.3)
+      drizzle-orm: 0.44.5(@neondatabase/serverless@0.10.4)(@types/pg@8.11.6)(pg@8.16.3)(postgres@3.4.7)
       zod: 4.1.5
 
   echarts@6.0.0:
@@ -4699,6 +4707,8 @@ snapshots:
   postgres-interval@3.0.0: {}
 
   postgres-range@1.1.4: {}
+
+  postgres@3.4.7: {}
 
   preact-render-to-string@6.5.11(preact@10.24.3):
     dependencies:

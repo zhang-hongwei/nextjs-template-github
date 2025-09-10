@@ -1,14 +1,22 @@
 /**
  * 用户数据仓库层
  * 封装所有用户相关的数据库操作
+ * 
+ * 主要修复:
+ * 1. 修复排序字段动态访问的类型安全问题，使用显式字段映射
+ * 2. 使用 inArray() 替代原始 SQL 的数组查询，提升类型安全
+ * 3. 确保数值类型转换的类型安全 (Number())
+ * 4. 简化事务回调的类型定义，避免复杂类型推导错误
+ * 5. 添加显式返回类型注解以提升类型检查
  */
 
-import { eq, like, and, or, sql } from 'drizzle-orm';
-import { getDb } from '@/database/client';
+import { eq, like, and, or, sql, inArray } from 'drizzle-orm';
+import type { PgTransaction } from 'drizzle-orm/pg-core';
+import { getDb, type DB } from '@/database/client';
 import { users, type NewUser, type User } from '@/database/schema/users';
 
 class UserRepository {
-  private get db() {
+  private get db(): DB {
     return getDb();
   }
 
@@ -109,12 +117,23 @@ class UserRepository {
       );
     }
 
-    // 排序
-    const orderColumn = users[orderBy];
-    if (orderColumn) {
+    // 排序 - 使用类型安全的方式
+    if (orderBy === 'created_at') {
       query = order === 'desc' 
-        ? query.orderBy(sql`${orderColumn} DESC`)
-        : query.orderBy(orderColumn);
+        ? query.orderBy(sql`${users.created_at} DESC`)
+        : query.orderBy(users.created_at);
+    } else if (orderBy === 'updated_at') {
+      query = order === 'desc' 
+        ? query.orderBy(sql`${users.updated_at} DESC`)
+        : query.orderBy(users.updated_at);
+    } else if (orderBy === 'name') {
+      query = order === 'desc' 
+        ? query.orderBy(sql`${users.name} DESC`)
+        : query.orderBy(users.name);
+    } else if (orderBy === 'email') {
+      query = order === 'desc' 
+        ? query.orderBy(sql`${users.email} DESC`)
+        : query.orderBy(users.email);
     }
 
     // 分页
@@ -141,7 +160,7 @@ class UserRepository {
     }
 
     const [result] = await query;
-    return result?.count || 0;
+    return Number(result?.count) || 0;
   }
 
   /**
@@ -155,7 +174,7 @@ class UserRepository {
     return await this.db
       .select()
       .from(users)
-      .where(sql`${users.id} = ANY(${ids})`);
+      .where(inArray(users.id, ids));
   }
 
   /**
@@ -167,7 +186,7 @@ class UserRepository {
       .from(users)
       .where(eq(users.email, email));
     
-    return (result?.count || 0) > 0;
+    return Number(result?.count || 0) > 0;
   }
 
   /**
@@ -203,7 +222,7 @@ class UserRepository {
    */
   async createWithTransaction(
     userData: Omit<NewUser, 'id' | 'created_at' | 'updated_at'>,
-    callback?: (userId: string) => Promise<void>
+    callback?: (userId: string, tx: any) => Promise<void>
   ): Promise<User> {
     // Drizzle ORM 事务支持
     return await this.db.transaction(async (tx) => {
@@ -219,7 +238,7 @@ class UserRepository {
 
       // 2. 执行额外操作（如分配角色）
       if (callback) {
-        await callback(user.id);
+        await callback(user.id, tx);
       }
 
       return user;

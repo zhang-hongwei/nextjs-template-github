@@ -65,6 +65,7 @@
     "notistack": "^3.0.2",
     "nprogress": "^0.2.0",
     "pg": "^8.16.3",
+    "postgres": "^3.4.7",
     "query-string": "^9.2.2",
     "ramda": "^0.31.3",
     "rc-resize-observer": "^1.4.3",
