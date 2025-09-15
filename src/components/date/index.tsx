@@ -21,7 +21,11 @@ const DatePicker = () => {
 
   const formatDateRange = () => {
     if (selected) {
-      return `${format(selected, "yyyy/MM/dd", { locale: zhCN })} - ${format(selected, "yyyy/MM/dd", { locale: zhCN })}`;
+      return `${format(selected, "yyyy/MM/dd", { locale: zhCN })} - ${format(
+        selected,
+        "yyyy/MM/dd",
+        { locale: zhCN }
+      )}`;
     }
     return "2019/07/09 - 2019/07/09"; // 默认显示
   };
