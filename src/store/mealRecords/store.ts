@@ -35,8 +35,8 @@ export const useMealRecordsStore = create<MealRecordsStore>()(
       fetchRecords: async (limit = 20, offset = 0) => {
         set({ loading: true, error: null });
         try {
-          const response = await getMealRecordsApi(limit, offset);
-          set({ records: response.data, loading: false });
+          const records = await getMealRecordsApi(limit, offset);
+          set({ records, loading: false });
         } catch (error) {
           set({
             error: error instanceof Error ? error.message : "Failed to fetch records",
@@ -48,8 +48,8 @@ export const useMealRecordsStore = create<MealRecordsStore>()(
       fetchRecordsByDateRange: async (startDate, endDate) => {
         set({ loading: true, error: null });
         try {
-          const response = await getMealRecordsByDateRangeApi(startDate, endDate);
-          set({ records: response.data, loading: false });
+          const records = await getMealRecordsByDateRangeApi(startDate, endDate);
+          set({ records, loading: false });
         } catch (error) {
           set({
             error: error instanceof Error ? error.message : "Failed to fetch records",
@@ -61,8 +61,8 @@ export const useMealRecordsStore = create<MealRecordsStore>()(
       fetchRecordById: async (id) => {
         set({ loading: true, error: null });
         try {
-          const response = await getMealRecordByIdApi(id);
-          set({ currentRecord: response.data, loading: false });
+          const currentRecord = await getMealRecordByIdApi(id);
+          set({ currentRecord, loading: false });
         } catch (error) {
           set({
             error: error instanceof Error ? error.message : "Failed to fetch record",
@@ -74,13 +74,13 @@ export const useMealRecordsStore = create<MealRecordsStore>()(
       createRecord: async (data) => {
         set({ loading: true, error: null });
         try {
-          const response = await createMealRecordApi(data);
+          const newRecord = await createMealRecordApi(data);
           const { records } = get();
           set({
-            records: [response.data, ...records],
+            records: [newRecord, ...records],
             loading: false,
           });
-          return response.data;
+          return newRecord;
         } catch (error) {
           set({
             error: error instanceof Error ? error.message : "Failed to create record",
@@ -93,11 +93,11 @@ export const useMealRecordsStore = create<MealRecordsStore>()(
       updateRecord: async (id, data) => {
         set({ loading: true, error: null });
         try {
-          const response = await updateMealRecordApi(id, data);
+          const updatedRecord = await updateMealRecordApi(id, data);
           const { records } = get();
           set({
-            records: records.map((r) => (r.id === id ? response.data : r)),
-            currentRecord: response.data,
+            records: records.map((r) => (r.id === id ? updatedRecord : r)),
+            currentRecord: updatedRecord,
             loading: false,
           });
         } catch (error) {
@@ -128,8 +128,8 @@ export const useMealRecordsStore = create<MealRecordsStore>()(
       fetchDailyStats: async (date) => {
         set({ loading: true, error: null });
         try {
-          const response = await getDailyNutritionStatsApi(date);
-          set({ dailyStats: response.data, loading: false });
+          const dailyStats = await getDailyNutritionStatsApi(date);
+          set({ dailyStats, loading: false });
         } catch (error) {
           set({
             error: error instanceof Error ? error.message : "Failed to fetch stats",
@@ -141,8 +141,8 @@ export const useMealRecordsStore = create<MealRecordsStore>()(
       fetchHealthGoal: async () => {
         set({ loading: true, error: null });
         try {
-          const response = await getHealthGoalApi();
-          set({ healthGoal: response.data, loading: false });
+          const healthGoal = await getHealthGoalApi();
+          set({ healthGoal, loading: false });
         } catch (error) {
           set({
             error: error instanceof Error ? error.message : "Failed to fetch health goal",
@@ -154,8 +154,8 @@ export const useMealRecordsStore = create<MealRecordsStore>()(
       updateHealthGoal: async (data) => {
         set({ loading: true, error: null });
         try {
-          const response = await updateHealthGoalApi(data);
-          set({ healthGoal: response.data, loading: false });
+          const healthGoal = await updateHealthGoalApi(data);
+          set({ healthGoal, loading: false });
         } catch (error) {
           set({
             error: error instanceof Error ? error.message : "Failed to update health goal",
