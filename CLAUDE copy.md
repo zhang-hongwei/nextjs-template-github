@@ -76,7 +76,7 @@ Some useful rules of this project. Read them when needed.
 **Core Development**
 
 - `backend-architecture.mdc` - Three-layer architecture, data flow
-- `react-component.mdc` - antd-style, Lobe UI usage
+- `react-component.md` - antd-style, Lobe UI usage
 - `drizzle-schema-style-guide.mdc` - Schema naming, patterns
 - `define-database-model.mdc` - Model templates, CRUD patterns
 - `i18n.mdc` - Internationalization workflow
