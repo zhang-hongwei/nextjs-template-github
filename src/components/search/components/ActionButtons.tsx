@@ -1,6 +1,6 @@
 import React from "react";
 import { Grid, Button } from "@mui/material";
-import { Expand } from "@/components/icons";
+import { Expand } from "@/components/Icons";
 import { SEARCH_CONSTANTS } from "../constants";
 
 interface ActionButtonsProps {

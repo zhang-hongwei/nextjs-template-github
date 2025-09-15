@@ -1,4 +1,4 @@
-import { TableExpandClose, TableExpandOpen } from "@/components/icons";
+import { TableExpandClose, TableExpandOpen } from "@/components/Icons";
 import {
   Box,
   Checkbox,

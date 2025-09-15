@@ -1,5 +1,5 @@
 import { TableRow, TableCell } from "@mui/material";
-import Empty from "@/components/empty";
+import Empty from "@/components/Empty";
 import { useEffect } from "react";
 
 const NoDataWrap = (props: any) => {

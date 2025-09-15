@@ -6,8 +6,8 @@ import {
   OutlinedInput,
 } from "@mui/material";
 import React, { useState, useEffect } from "react";
-import Select from "@/components/select";
-import Toast from "@/components/toast";
+import Select from "@/components/Select";
+import Toast from "@/components/Toast";
 
 const defaultPageSizeData = [
   {

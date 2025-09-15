@@ -1,7 +1,7 @@
 import React from "react";
 import { Box, TextareaAutosizeProps } from "@mui/material";
 import TextareaAutosize from "@mui/material/TextareaAutosize";
-import Count from "@/components/count";
+import Count from "@/components/Textarea/count";
 
 interface TextareaProps extends Omit<TextareaAutosizeProps, "style"> {
   /** 是否显示字符计数 */
