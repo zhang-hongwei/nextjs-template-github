@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next';
 import { SitemapGenerator } from '@/lib/sitemap';
+import { SITE_URL } from '@/lib/sitemap/config';
 
 /**
  * 生成 robots.txt 文件
@@ -7,7 +8,7 @@ import { SitemapGenerator } from '@/lib/sitemap';
  */
 export default function robots(): MetadataRoute.Robots {
   const generator = new SitemapGenerator();
-  
+
   return {
     rules: [
       {
@@ -21,6 +22,9 @@ export default function robots(): MetadataRoute.Robots {
         ],
       },
     ],
-    sitemap: generator.getSitemapUrl(),
+    sitemap: [
+      generator.getSitemapUrl(), // 保留原有的单一 sitemap
+      `${SITE_URL}/sitemap-index.xml`, // 新增 sitemap index
+    ],
   };
 }

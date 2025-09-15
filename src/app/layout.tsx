@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import InitColorSchemeScript from "@mui/material/InitColorSchemeScript";
-import GlobalLayout from "@/components/layout/globalProvider";
-import AuthProvider from "@/components/layout/authProvider";
+import GlobalLayout from "@/components/Layout/globalProvider";
+import AuthProvider from "@/components/Layout/authProvider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -16,9 +16,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Next.js Template",
+  title: "AI Template",
   description:
-    "A modern Next.js template with TypeScript, Tailwind CSS, and more.",
+    "一个现代化的 Next.js 15 AI 模板，集成 TypeScript、MUI v7、Zustand 状态管理和完整的组件库。",
 };
 
 export default function RootLayout({

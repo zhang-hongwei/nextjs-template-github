@@ -1,7 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { Box, Container, Typography, Card, CardContent, Button, Stack, Grid } from "@mui/material";
+import {
+  Container,
+  Typography,
+  Card,
+  CardContent,
+  Button,
+  Stack,
+  Grid,
+} from "@mui/material";
 import TimelineIcon from "@mui/icons-material/Timeline";
 import RestaurantIcon from "@mui/icons-material/Restaurant";
 
@@ -12,7 +20,7 @@ export default function Home() {
         <Typography variant="h2" component="h1" textAlign="center">
           Next.js Template
         </Typography>
-        
+
         <Typography variant="h5" color="text.secondary" textAlign="center">
           功能展示页面
         </Typography>
@@ -26,7 +34,11 @@ export default function Home() {
                   <Typography variant="h6" textAlign="center">
                     饮食记录
                   </Typography>
-                  <Typography variant="body2" color="text.secondary" textAlign="center">
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    textAlign="center"
+                  >
                     拍照记录每一餐，追踪营养摄入，管理健康饮食
                   </Typography>
                   <Button
@@ -52,7 +64,11 @@ export default function Home() {
                   <Typography variant="h6" textAlign="center">
                     时间线管理
                   </Typography>
-                  <Typography variant="body2" color="text.secondary" textAlign="center">
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    textAlign="center"
+                  >
                     基于 vis-timeline 的交互式时间线，支持增删改查操作
                   </Typography>
                   <Button
