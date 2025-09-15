@@ -1,28 +1,9 @@
-"use client";
-
-// Extend the Window interface to include flutter_inappwebview
 import Toast from "@/components/toast";
 import localStorage from "@/lib/localStorage";
 import { BASE_PATH } from "@/const";
 import Cookie from "../cookie";
-
-declare global {
-  interface Window {
-    flutter_inappwebview?: {
-      callHandler: (handlerName: string, ...args: any[]) => void;
-    };
-  }
-}
-
-// 指定请求地址
-type UseFetchProps = {
-  url: string;
-  method?: "get" | "post" | "put" | "head" | "options" | "delete";
-  params?: any;
-  options?: any; // fetch 请求的 options
-  token?: string; // 请求令牌
-  directResponse?: boolean; // 新增参数：直接返回 response
-};
+import { ApiClient } from "./api-client";
+import type { ApiResponse, HttpError, RequestOptions, ApiClientConfig } from "./types";
 
 export const goLogin = () => {
   Cookie.deleteCookie("loginFree");
@@ -37,170 +18,122 @@ export const goLogin = () => {
   }, 300);
 };
 
-const isFile = (method: string, data: any) => {
-  if (
-    method === "post" &&
-    Object.prototype.toString.call(data) === "[object FormData]"
-  ) {
-    return true;
-  } else {
-    return false;
-  }
-};
-
-export const _fetch = async ({
-  url,
-  method = "get",
-  params = {},
-  options = {},
-}: UseFetchProps) => {
-  try {
-    let _url = "";
-    let _options = {};
-    const { headers = {}, directResponse = false, ...otherOptions } = options;
-    const lowerMethod = method?.toLocaleLowerCase();
-    const token = localStorage.getItem("token");
-    const _isFile = isFile(method, params);
-
-    if (["get", "delete"].includes(lowerMethod)) {
-      const queryString = new URLSearchParams(params).toString();
-      if (queryString) {
-        _url = url + "?" + queryString;
-      } else {
-        _url = url;
-      }
-
-      _options = {
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-          "X-Access-Token": token,
-          ...headers,
-        },
-        ...otherOptions,
-        method: method?.toLocaleUpperCase(),
-      };
-    } else {
-      _url = url;
-      _options = {
-        body: _isFile ? params : JSON.stringify(params),
-        ...otherOptions,
-        method: method?.toLocaleUpperCase(),
-        headers: {
-          "X-Access-Token": token,
-          ...headers,
-        },
-      };
-
-      if (!_isFile) {
-        _options = {
-          ..._options,
-          headers: {
-            "Content-Type": headers["Content-type"] || "application/json",
-            "X-Access-Token": token,
-            ...headers,
-          },
-        };
-      }
+// Create API client instance
+const apiClient = new ApiClient({
+  baseUrl: process.env.NEXT_PUBLIC_API_URL || "",
+  timeout: 10000,
+  getToken: () => localStorage.getItem("token"),
+  onUnauthorized: () => {
+    Toast.dismiss(401);
+    Toast.error("登录已过期，请重新登录");
+    goLogin();
+  },
+  onError: (error: HttpError) => {
+    if (error.status !== 401) {
+      Toast.error(error.message || "请求失败");
     }
+  },
+  transformResponse: (data: unknown, response: Response) => {
+    const responseData = data as Record<string, unknown>;
 
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-    let host_url = _url;
-
-    if (apiUrl) {
-      host_url = apiUrl + _url;
-    }
-
-    const response = await fetch(host_url, _options);
-
-    // 如果 directResponse 为 true，直接返回 response
-    if (directResponse) {
-      return response;
-    }
-
-    const { status } = response;
-
-    if (status === 401) {
-      Toast.dismiss(401);
-      Toast.error("登录已过期，请重新登录");
-      goLogin();
-      return { 
-        success: false, 
-        code: 401, 
-        message: "登录已过期，请重新登录",
-        error: "登录已过期，请重新登录"
-      };
-    }
-
-    const jsonData = await response.json();
-    const { code, message, success, data, error } = jsonData;
-
-    // if (!success) {
-    //   Toast.error(message || error);
-    // }
-
-    if ([401, 402, 403, 405, 406].includes(code)) {
-      goLogin();
-    }
-
-    // 返回统一格式
+    // Transform backend response to standard format
     return {
-      success,
-      code,
-      message,
-      data,
-      error,
-      timestamp: jsonData.timestamp,
+      success: responseData.code === 0 || response.ok,
+      code: (responseData.code as number) ?? response.status,
+      message:
+        (responseData.message as string) ||
+        (responseData.msg as string) ||
+        (response.ok ? "Success" : "Request failed"),
+      data: responseData.data ?? responseData,
+      timestamp: (responseData.timestamp as number) || Date.now(),
     };
-  } catch (error) {
-    console.log("log=error=========>>>", error);
-    return {
-      success: false,
-      code: 500,
-      message: "系统异常，维护中...",
-      error: error instanceof Error ? error.message : "Unknown error"
-    };
-  }
-};
+  },
+});
 
-export const get = async (url: string, params = {}, options = {}) => {
+// Modern fetch API
+export const get = async <T = unknown>(
+  url: string,
+  params?: Record<string, unknown>,
+  options?: RequestOptions
+): Promise<ApiResponse<T>> => {
   // Filter out undefined and null values from params
-  const filteredParams = Object.fromEntries(
-    Object.entries(params).filter(
-      ([, value]) => value !== undefined && value !== null
-    )
-  );
+  const filteredParams = params
+    ? Object.fromEntries(
+        Object.entries(params).filter(
+          ([, value]) => value !== undefined && value !== null
+        )
+      )
+    : undefined;
 
-  return await _fetch({
-    url,
-    method: "get",
-    params: filteredParams,
-    options,
+  return apiClient.apiGet<T>(url, filteredParams, options);
+};
+
+export const post = async <T = unknown>(
+  url: string,
+  data?: unknown,
+  options?: RequestOptions
+): Promise<ApiResponse<T>> => {
+  return apiClient.apiPost<T>(url, data, options);
+};
+
+export const put = async <T = unknown>(
+  url: string,
+  data?: unknown,
+  options?: RequestOptions
+): Promise<ApiResponse<T>> => {
+  return apiClient.apiPut<T>(url, data, options);
+};
+
+export const del = async <T = unknown>(
+  url: string,
+  params?: Record<string, unknown>,
+  options?: RequestOptions
+): Promise<ApiResponse<T>> => {
+  return apiClient.apiDelete<T>(url, params, options);
+};
+
+export const patch = async <T = unknown>(
+  url: string,
+  data?: unknown,
+  options?: RequestOptions
+): Promise<ApiResponse<T>> => {
+  return apiClient.apiPatch<T>(url, data, options);
+};
+
+// Factory function for creating custom API clients
+export const createApiClient = (config: Partial<ApiClientConfig> = {}) => {
+  return new ApiClient({
+    baseUrl: process.env.NEXT_PUBLIC_API_URL || "",
+    timeout: 10000,
+    getToken: () => localStorage.getItem("token"),
+    onUnauthorized: goLogin,
+    onError: (error: HttpError) => {
+      if (error.status !== 401) {
+        Toast.error(error.message || "请求失败");
+      }
+    },
+    transformResponse: (data: unknown, response: Response) => {
+      const responseData = data as Record<string, unknown>;
+      return {
+        success: responseData.code === 0 || response.ok,
+        code: (responseData.code as number) ?? response.status,
+        message:
+          (responseData.message as string) ||
+          (responseData.msg as string) ||
+          (response.ok ? "Success" : "Request failed"),
+        data: responseData.data ?? responseData,
+        timestamp: (responseData.timestamp as number) || Date.now(),
+      };
+    },
+    ...config,
   });
 };
 
-export const post = async (url: string, params = {}, options = {}) => {
-  return await _fetch({
-    url,
-    method: "post",
-    params,
-    options,
-  });
-};
+// Export client instance for advanced usage
+export { apiClient };
 
-export const put = async (url: string, params = {}, options = {}) => {
-  return await _fetch({
-    url,
-    method: "put",
-    params,
-    options,
-  });
-};
-
-export const del = async (url: string, params = {}, options = {}) => {
-  return await _fetch({
-    url,
-    method: "delete",
-    params,
-    options,
-  });
-};
+// Export types
+export type { ApiResponse, HttpError, RequestOptions, ApiClientConfig } from "./types";
+export { HttpClient } from "./http-client";
+export { ApiClient } from "./api-client";
+export { createStorageAdapter } from "./storage";

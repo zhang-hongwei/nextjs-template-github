@@ -3,7 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "concurrently \"pnpm proxy\" \"next dev\"",
+    "dev:next": "next dev",
+    "dev:proxy": "node proxy_server/index.js",
+    "proxy": "node proxy_server/index.js",
+    "proxy:debug": "DEBUG_PROXY=true node proxy_server/index.js",
     "build": "next build",
     "start": "next start",
     "db:generate": "drizzle-kit generate --config=drizzle.config.ts",
@@ -103,6 +107,11 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/react-transition-group": "^4.4.12",
+    "chalk": "^4.1.2",
+    "concurrently": "^9.2.1",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "http-proxy-middleware": "^2.0.6",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
