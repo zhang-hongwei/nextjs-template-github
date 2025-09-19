@@ -1,9 +1,5 @@
 export const REPORT_STEPS = [
   {
-    label: "GitHub 认证",
-    description: "输入您的 GitHub Personal Access Token",
-  },
-  {
     label: "选择仓库",
     description: "选择要生成周报的仓库",
   },

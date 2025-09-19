@@ -18,7 +18,6 @@ interface ReportStepperProps {
   onBack: () => void;
   onReset: () => void;
   canProceed: (step: number) => boolean;
-  onTokenSuccess: () => void;
   onRepoSelected: () => void;
   onCommitsFetched: () => void;
   onReportGenerated: () => void;
@@ -30,7 +29,6 @@ export default function ReportStepper({
   onBack,
   onReset,
   canProceed,
-  onTokenSuccess,
   onRepoSelected,
   onCommitsFetched,
   onReportGenerated,
@@ -42,7 +40,7 @@ export default function ReportStepper({
           <Step key={step.label}>
             <StepLabel
               optional={
-                index === 3 ? (
+                index === 2 ? (
                   <Typography variant="caption">最后一步</Typography>
                 ) : null
               }
@@ -54,7 +52,6 @@ export default function ReportStepper({
               <Box sx={{ mb: 2 }}>
                 <StepContentComponent
                   step={index}
-                  onTokenSuccess={onTokenSuccess}
                   onRepoSelected={onRepoSelected}
                   onCommitsFetched={onCommitsFetched}
                   onReportGenerated={onReportGenerated}

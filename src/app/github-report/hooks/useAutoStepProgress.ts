@@ -17,20 +17,14 @@ export function useAutoStepProgress({
 }: UseAutoStepProgressProps) {
   // 根据状态自动推进步骤
   useEffect(() => {
-    if (isAuthenticated && activeStep === 0) {
+    if (selectedRepos.length > 0 && activeStep === 0) {
       setActiveStep(1);
-    }
-  }, [isAuthenticated, activeStep]);
-
-  useEffect(() => {
-    if (selectedRepos.length > 0 && activeStep === 1) {
-      setActiveStep(2);
     }
   }, [selectedRepos, activeStep]);
 
   useEffect(() => {
-    if (processedData && activeStep === 2) {
-      setActiveStep(3);
+    if (processedData && activeStep === 1) {
+      setActiveStep(2);
     }
   }, [processedData, activeStep]);
 }

@@ -23,9 +23,14 @@ declare module "next-auth" {
       image?: string | null;
       provider?: string;
     };
+    githubAccessToken?: string;
   }
-  
+
   interface User {
     provider?: string;
+  }
+
+  interface JWT {
+    githubAccessToken?: string;
   }
 }

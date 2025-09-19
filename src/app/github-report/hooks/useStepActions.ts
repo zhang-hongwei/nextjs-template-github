@@ -18,11 +18,6 @@ export function useStepActions({
     setSnackbarOpen(true);
   }, [setSnackbarMessage, setSnackbarSeverity, setSnackbarOpen]);
 
-  const handleTokenSuccess = useCallback(
-    () => showSuccessMessage("GitHub 认证成功！"),
-    [showSuccessMessage]
-  );
-
   const handleRepoSelected = useCallback(
     () => showSuccessMessage("仓库选择完成！"),
     [showSuccessMessage]
@@ -39,7 +34,6 @@ export function useStepActions({
   );
 
   return {
-    handleTokenSuccess,
     handleRepoSelected,
     handleCommitsFetched,
     handleReportGenerated,

@@ -27,6 +27,59 @@ export const createGitHubActions = (): StateCreator<
     }
   },
 
+  initializeAuth: async () => {
+    set({ isValidating: true, error: null });
+
+    try {
+      // 首先尝试从 next-auth session 获取 token
+      const response = await fetch('/api/github/token');
+
+      if (response.ok) {
+        const { token } = await response.json();
+        if (token) {
+          const client = createGitHubClient(token);
+          const result = await client.validateToken();
+
+          if (result.valid && result.user) {
+            set({
+              token,
+              user: result.user,
+              isAuthenticated: true,
+              isValidating: false,
+              error: null,
+            });
+            return;
+          }
+        }
+      }
+
+      // 如果没有 session token，尝试从 localStorage 获取
+      if (typeof window !== 'undefined') {
+        const storedToken = localStorage.getItem('github_token');
+        if (storedToken) {
+          await get().validateToken(storedToken);
+          return;
+        }
+      }
+
+      // 没有找到有效 token
+      set({
+        user: null,
+        isAuthenticated: false,
+        isValidating: false,
+        error: null,
+      });
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Authentication initialization failed';
+      set({
+        user: null,
+        isAuthenticated: false,
+        isValidating: false,
+        error: errorMessage,
+      });
+    }
+  },
+
   validateToken: async (token: string) => {
     set({ isValidating: true, error: null });
 
@@ -36,6 +89,7 @@ export const createGitHubActions = (): StateCreator<
 
       if (result.valid && result.user) {
         set({
+          token,
           user: result.user,
           isAuthenticated: true,
           isValidating: false,
@@ -73,11 +127,16 @@ export const createGitHubActions = (): StateCreator<
   },
 
   // ==================== Repo Actions ====================
-  fetchRepositories: async (token: string) => {
+  fetchRepositories: async (token?: string) => {
     set({ isLoading: true, error: null });
 
     try {
-      const client = createGitHubClient(token);
+      const currentToken = token || get().token;
+      if (!currentToken) {
+        throw new Error('No GitHub token available');
+      }
+
+      const client = createGitHubClient(currentToken);
       const repos = await client.getRepositories({
         type: "all",
         sort: "updated",
@@ -102,31 +161,38 @@ export const createGitHubActions = (): StateCreator<
     }
   },
 
-  searchRepositories: async (token: string, query: string) => {
-    if (!query.trim()) {
+  searchRepositories: async (token?: string, query?: string) => {
+    const currentQuery = query || get().searchQuery;
+
+    if (!currentQuery?.trim()) {
       const { repositories } = get();
-      set({ filteredRepos: repositories, searchQuery: query });
+      set({ filteredRepos: repositories, searchQuery: currentQuery });
       return;
     }
 
-    set({ isLoading: true, error: null, searchQuery: query });
+    set({ isLoading: true, error: null, searchQuery: currentQuery });
 
     try {
-      const client = createGitHubClient(token);
+      const currentToken = token || get().token;
+      if (!currentToken) {
+        throw new Error('No GitHub token available');
+      }
+
+      const client = createGitHubClient(currentToken);
       const { repositories } = get();
 
       // Local search first
       const localMatches = repositories.filter(
         (repo) =>
-          repo.name.toLowerCase().includes(query.toLowerCase()) ||
-          repo.full_name.toLowerCase().includes(query.toLowerCase()) ||
+          repo.name.toLowerCase().includes(currentQuery.toLowerCase()) ||
+          repo.full_name.toLowerCase().includes(currentQuery.toLowerCase()) ||
           (repo.description &&
-            repo.description.toLowerCase().includes(query.toLowerCase()))
+            repo.description.toLowerCase().includes(currentQuery.toLowerCase()))
       );
 
       // Online search if local results < 10
       if (localMatches.length < 10) {
-        const searchResults = await client.searchRepositories(query, {
+        const searchResults = await client.searchRepositories(currentQuery, {
           sort: "updated",
           order: "desc",
           per_page: 30,
@@ -153,10 +219,10 @@ export const createGitHubActions = (): StateCreator<
       const { repositories } = get();
       const localMatches = repositories.filter(
         (repo) =>
-          repo.name.toLowerCase().includes(query.toLowerCase()) ||
-          repo.full_name.toLowerCase().includes(query.toLowerCase()) ||
+          repo.name.toLowerCase().includes(currentQuery.toLowerCase()) ||
+          repo.full_name.toLowerCase().includes(currentQuery.toLowerCase()) ||
           (repo.description &&
-            repo.description.toLowerCase().includes(query.toLowerCase()))
+            repo.description.toLowerCase().includes(currentQuery.toLowerCase()))
       );
 
       set({
@@ -216,12 +282,17 @@ export const createGitHubActions = (): StateCreator<
     set({ config: { ...config, ...configUpdate } });
   },
 
-  fetchCommits: async (token: string) => {
+  fetchCommits: async (token?: string) => {
     const { config } = get();
     set({ isFetching: true, error: null });
 
     try {
-      const client = createGitHubClient(token);
+      const currentToken = token || get().token;
+      if (!currentToken) {
+        throw new Error('No GitHub token available');
+      }
+
+      const client = createGitHubClient(currentToken);
 
       // Use batch commit fetching which handles repository parsing internally
       const repoCommits = await client.getBatchCommits({

@@ -15,6 +15,7 @@ export interface AuthState {
 
 export interface AuthActions {
   setToken: (token: string) => void;
+  initializeAuth: () => Promise<void>;
   validateToken: (token: string) => Promise<void>;
   logout: () => void;
   clearError: () => void;
@@ -34,8 +35,8 @@ export interface RepoState {
 }
 
 export interface RepoActions {
-  fetchRepositories: (token: string) => Promise<void>;
-  searchRepositories: (token: string, query: string) => Promise<void>;
+  fetchRepositories: (token?: string) => Promise<void>;
+  searchRepositories: (token?: string, query?: string) => Promise<void>;
   selectRepo: (repoFullName: string) => void;
   unselectRepo: (repoFullName: string) => void;
   selectAllRepos: () => void;
@@ -61,7 +62,7 @@ export interface ReportState {
 
 export interface ReportActions {
   setConfig: (config: Partial<ReportConfig>) => void;
-  fetchCommits: (token: string) => Promise<void>;
+  fetchCommits: (token?: string) => Promise<void>;
   generateReport: () => Promise<void>;
   updateReportContent: (content: string) => void;
   saveReport: () => void;

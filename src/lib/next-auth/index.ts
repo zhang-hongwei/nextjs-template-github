@@ -35,9 +35,14 @@ export const nextAuth = NextAuth({
             image: user.image,
             provider: account.provider,
           });
-          
+
           token.id = authUser.id;
           token.provider = authUser.provider;
+
+          // 保存 GitHub access token 用于 API 调用
+          if (account.provider === 'github' && account.access_token) {
+            token.githubAccessToken = account.access_token;
+          }
         } catch (error) {
           console.error('OAuth login error:', error);
           // 如果处理失败，继续使用现有token

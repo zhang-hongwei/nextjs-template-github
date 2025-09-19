@@ -55,6 +55,10 @@ export const authConfig = {
       if (token && session.user) {
         session.user.id = token.sub as string;
         session.user.provider = token.provider as string;
+        // 传递 GitHub access token 到 session
+        if (token.githubAccessToken) {
+          session.githubAccessToken = token.githubAccessToken as string;
+        }
       }
 
       return session;

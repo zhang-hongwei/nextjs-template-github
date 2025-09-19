@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Container } from "@mui/material";
-import { useGitHubStore } from "@/store";
+import { Container, Box, Paper, Typography, Button } from "@mui/material";
+import { useGitHubStore, initializeStore } from "@/store";
 import { SnackbarSeverity } from "../constants";
 import { useStepNavigation } from "../hooks/useStepNavigation";
 import { useStepActions } from "../hooks/useStepActions";
@@ -9,6 +9,7 @@ import { getStepValidation } from "./StepValidation";
 import PageHeader from "./PageHeader";
 import ReportStepper from "./ReportStepper";
 import NotificationSnackbar from "./NotificationSnackbar";
+import { signIn } from "next-auth/react";
 
 export default function GitHubReportContent() {
   const [snackbarOpen, setSnackbarOpen] = useState(false);
@@ -29,7 +30,6 @@ export default function GitHubReportContent() {
     useStepNavigation();
 
   const {
-    handleTokenSuccess,
     handleRepoSelected,
     handleCommitsFetched,
     handleReportGenerated,
@@ -46,6 +46,11 @@ export default function GitHubReportContent() {
     selectedRepos,
     processedData,
   });
+
+  // 初始化认证状态
+  useEffect(() => {
+    initializeStore();
+  }, []);
 
   // 处理错误消息
   useEffect(() => {
@@ -64,6 +69,38 @@ export default function GitHubReportContent() {
     currentReport,
   });
 
+  // 如果未认证，显示登录提示
+  if (!isAuthenticated) {
+    return (
+      <Container maxWidth="lg" sx={{ py: 4 }}>
+        <PageHeader />
+
+        <Paper sx={{ p: 4, textAlign: 'center', mt: 3 }}>
+          <Typography variant="h5" gutterBottom>
+            GitHub 周报生成器
+          </Typography>
+          <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
+            请先通过 GitHub 登录以获取仓库访问权限
+          </Typography>
+          <Button
+            variant="contained"
+            size="large"
+            onClick={() => signIn('github')}
+          >
+            使用 GitHub 登录
+          </Button>
+        </Paper>
+
+        <NotificationSnackbar
+          open={snackbarOpen}
+          message={snackbarMessage}
+          severity={snackbarSeverity}
+          onClose={() => setSnackbarOpen(false)}
+        />
+      </Container>
+    );
+  }
+
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
       <PageHeader />
@@ -74,7 +111,6 @@ export default function GitHubReportContent() {
         onBack={handleBack}
         onReset={handleReset}
         canProceed={canProceed}
-        onTokenSuccess={handleTokenSuccess}
         onRepoSelected={handleRepoSelected}
         onCommitsFetched={handleCommitsFetched}
         onReportGenerated={handleReportGenerated}

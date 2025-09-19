@@ -14,12 +14,10 @@ export function getStepValidation({
   return (step: number): boolean => {
     switch (step) {
       case 0:
-        return isAuthenticated;
-      case 1:
         return selectedRepos.length > 0;
-      case 2:
+      case 1:
         return processedData !== null;
-      case 3:
+      case 2:
         return currentReport !== null;
       default:
         return false;
